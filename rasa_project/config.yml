@@ -1,0 +1,19 @@
+version: "3.1"
+language: en
+pipeline:
+- name: WhitespaceTokenizer
+- name: RegexFeaturizer
+- name: LexicalSyntacticFeaturizer
+- name: CountVectorsFeaturizer
+- name: CountVectorsFeaturizer
+  analyzer: char_wb
+  min_ngram: 1
+  max_ngram: 4
+- name: DIETClassifier
+  epochs: 100
+  constrain_similarities: true
+- name: EntitySynonymMapper
+policies:
+- name: MemoizationPolicy
+- name: RulePolicy
+assistant_id: 20260523-131029-frosty-anchovy

@@ -1,0 +1,302 @@
+[
+  {
+    "model": "core.intent",
+    "pk": 1,
+    "fields": {
+      "name": "greet",
+      "training_phrases": "Hello\nHi there\nHey\nGood morning\nGood afternoon\nGood evening\nHi, I need help\nHello, is anyone there?\nHey, how are you?\nHowdy\nGreetings\nHi bot\nHello support\nHi I have a question",
+      "linked_response": "Hello! Welcome to SupportBot. I'm here to guide you through any questions or issues you may have. How can I help you today?",
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "core.intent",
+    "pk": 2,
+    "fields": {
+      "name": "goodbye",
+      "training_phrases": "Bye\nGoodbye\nSee you later\nTake care\nThat's all I needed\nThanks, bye\nI'm done for now\nHave a good day\nFarewell\nCatch you later\nI'll come back later\nSigning off\nGoodnight\nI have to go now",
+      "linked_response": "Thank you for contacting us. Have a wonderful day! If you need help again, don't hesitate to come back. Goodbye!",
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "core.intent",
+    "pk": 3,
+    "fields": {
+      "name": "thankyou",
+      "training_phrases": "Thank you\nThanks\nThanks a lot\nMuch appreciated\nThat was helpful\nGreat, thanks!\nAwesome, thank you\nThanks for the help\nYou've been very helpful\nI appreciate it\nThat's exactly what I needed\nThank you so much\nPerfect thanks\nThank you very much",
+      "linked_response": "You're very welcome! I'm glad I could help. Is there anything else I can assist you with today?",
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "core.intent",
+    "pk": 4,
+    "fields": {
+      "name": "order_tracking",
+      "training_phrases": "Where is my order?\nTrack my package\nShow order status\nI want to check my order status\nMy shipment has not arrived yet\nWhat is the status of my delivery?\nHas my order been dispatched?\nHow do I track my parcel?\nWhen will my order arrive?\nI haven't received my package\nCan you tell me where my package is right now?\nIs my order on the way?\nOrder confirmation says shipped but I see nothing\nTrack order ORD-98765\nMy order number is 12345 can you track it",
+      "linked_response": "To track your order: 1) Log in to your account. 2) Go to 'My Orders'. 3) Click 'Track Order' on the relevant order. You can also use the tracking link in your shipping confirmation email. If the tracking number is not working yet, please wait 24 hours after dispatch for the courier's system to update.",
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "core.intent",
+    "pk": 5,
+    "fields": {
+      "name": "order_cancellation",
+      "training_phrases": "I want to cancel my order\nHow do I cancel an order?\nCancel order 12345\nI changed my mind, please cancel\nStop my order before it ships\nI no longer want this item\nCan I still cancel my order?\nPlease cancel my recent purchase\nI ordered by mistake, how to cancel?\nI need to cancel before delivery\nHow long do I have to cancel an order?\nIs it possible to cancel a confirmed order?\nI want to stop the delivery\nUndo my last order",
+      "linked_response": "To cancel an order: 1) Log in and go to 'My Orders'. 2) Select the order. 3) Click 'Cancel Order' and choose a reason. 4) Confirm. Important: cancellation is only possible before the order is dispatched. If already shipped, you will need to request a return. Refunds are processed within 3–5 business days.",
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "core.intent",
+    "pk": 6,
+    "fields": {
+      "name": "order_modification",
+      "training_phrases": "I want to change my order\nCan I update the quantity on my order?\nModify my order\nI want to add an item to my existing order\nChange the colour of my order\nCan I change the size I ordered?\nI'd like to swap one item for another\nHow do I edit my order before it ships?\nI ordered the wrong variant\nCan I update the delivery address on my order?\nIs it too late to change my order details?\nI need to remove an item from my order\nI ordered the wrong size\nChange my order details",
+      "linked_response": "To modify an order, go to 'My Orders' and click 'Edit Order' — this is only available before the order enters 'Processing'. If the option is unavailable, please contact a support agent immediately with your order number and the change required. We'll do our best to assist before dispatch.",
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "core.intent",
+    "pk": 7,
+    "fields": {
+      "name": "refund_request",
+      "training_phrases": "I want a refund\nHow do I get my money back?\nCan I get a refund?\nI received the wrong product\nThe item was damaged on arrival\nPlease refund my purchase\nI want to return and get my money back\nInitiate a refund for my order\nHow long does a refund take?\nMy refund has not been processed yet\nI returned the item but got no refund\nI never received my order, I want a refund\nRefund status for order ORD-12345\nHow do I request a refund online?\nI want my money returned",
+      "linked_response": "To request a refund: 1) Log in → 'My Orders'. 2) Select the order. 3) Click 'Request Refund', choose items and reason. 4) Submit. Refunds are processed in 5–7 business days to your original payment method. You'll receive a confirmation email. If you haven't received it after 7 days, please contact a support agent.",
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "core.intent",
+    "pk": 8,
+    "fields": {
+      "name": "return_policy",
+      "training_phrases": "What is your return policy?\nHow do I return an item?\nCan I return something I already opened?\nHow many days do I have to return a product?\nWhat items cannot be returned?\nDo you accept returns after 30 days?\nHow do I send back a product?\nWhere do I drop off returns?\nIs return shipping free?\nWhat is the process for returning damaged goods?\nDo I need the original packaging to return?\nCan I exchange instead of returning?\nI want to know the return window\nReturn policy information",
+      "linked_response": "Our return policy: 30-day return window from delivery date. Items must be unused and in original packaging. Non-returnable: perishables, digital downloads, personalised items, and Final Sale items. Returns are free for damaged or incorrect items. To start a return, go to 'My Orders' → select item → 'Initiate Return'.",
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "core.intent",
+    "pk": 9,
+    "fields": {
+      "name": "shipping_information",
+      "training_phrases": "How long does shipping take?\nWhat shipping options do you have?\nDo you offer express delivery?\nWhat is the cost of shipping?\nDo you ship internationally?\nHow much is overnight shipping?\nWhat courier do you use?\nFree shipping threshold?\nDoes my order qualify for free shipping?\nHow fast is standard delivery?\nDo you ship to PO boxes?\nWhat countries do you deliver to?\nWhen will my order be dispatched?\nSame day delivery available?\nShipping times and costs",
+      "linked_response": "Shipping options: Standard (5–7 days, free on orders $50+), Express (2–3 days, $8.99), Overnight (next day, $19.99), International (10–21 days, from $14.99). We ship to 50+ countries. Orders placed before 2 PM on business days ship the same day. A tracking number is emailed on dispatch.",
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "core.intent",
+    "pk": 10,
+    "fields": {
+      "name": "delivery_issue",
+      "training_phrases": "My package was damaged\nI received the wrong item\nMy parcel is missing\nThe delivery address was wrong\nPackage was delivered to wrong house\nMy order arrived incomplete\nPart of my order is missing\nI was home but no one knocked\nDelivery failed but no card was left\nMy package was marked delivered but I got nothing\nItem arrived broken\nSomeone stole my package from the doorstep\nThe seal on the package was broken\nI only received one item out of three\nDelivery problem",
+      "linked_response": "For delivery issues: Damaged item — photograph the damage and go to 'My Orders' → 'Report Issue'. Wrong item — select 'Received Wrong Item'; a prepaid return label will be emailed. Missing package — wait 24 hours, check with neighbours, then contact us with your order number for an investigation. Incomplete order — check if items ship separately.",
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "core.intent",
+    "pk": 11,
+    "fields": {
+      "name": "product_information",
+      "training_phrases": "Tell me more about this product\nWhat are the specifications of this item?\nDoes this product come with a warranty?\nWhat materials is this made of?\nIs this product waterproof?\nWhat colours are available?\nWhat sizes does this come in?\nHow do I use this product?\nWhat accessories are included?\nIs this compatible with my device?\nWhat is the weight of this item?\nDoes it come with a user manual?\nWhat is the battery life of this product?\nDoes this product require assembly?\nProduct details and specs",
+      "linked_response": "Full product details — including specifications, dimensions, materials, compatibility, warranty, and care instructions — are listed on the product page under the 'Specifications' and 'Description' tabs. Customer reviews are also available. If you need information not shown on the page, share the product name or SKU and I'll look it up.",
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "core.intent",
+    "pk": 12,
+    "fields": {
+      "name": "product_availability",
+      "training_phrases": "Is this item in stock?\nWhen will it be back in stock?\nDo you have this in size medium?\nIs the blue version available?\nCan I pre-order this?\nHow many are left in stock?\nNotify me when back in stock\nThis product shows out of stock\nDo you have a waitlist?\nIs there an ETA for restock?\nStock availability for product XYZ\nHow do I get notified about restocks?\nIs it available in my size?\nOut of stock when will it be available",
+      "linked_response": "To check availability, open the product page and look at the stock indicator next to 'Add to Cart'. Select your size/colour as availability varies by variant. If out of stock, click 'Notify Me' to receive an email when it's back. Pre-orders are available on select items. We restock popular items frequently — check back soon!",
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "core.intent",
+    "pk": 13,
+    "fields": {
+      "name": "billing_inquiry",
+      "training_phrases": "I have a question about my invoice\nMy card was charged twice\nI was overcharged\nThere is an unexpected charge on my account\nCan I get a copy of my invoice?\nI need a receipt for my purchase\nI was charged the wrong amount\nWhen will I receive my invoice?\nWhy does my bill show a different amount?\nThere's a charge I don't recognise\nCan I get an itemised bill?\nMy statement shows a refund but my account doesn't\nI need an invoice for business expenses\nBilling question about my account",
+      "linked_response": "For billing: View invoices at 'My Account' → 'Order History' → select order → 'Download Invoice'. For a duplicate charge, check if one is a temporary pre-authorisation (clears in 3–5 days). To dispute a charge, go to 'Order History' → 'Dispute Charge'. For a business/VAT invoice, contact support with your company name and VAT number.",
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "core.intent",
+    "pk": 14,
+    "fields": {
+      "name": "payment_methods",
+      "training_phrases": "What payment methods do you accept?\nDo you accept PayPal?\nCan I pay with credit card?\nIs Apple Pay supported?\nDo you accept Google Pay?\nCan I pay on delivery?\nDo you support bank transfer?\nHow do I update my payment details?\nCan I split the payment?\nDo you accept gift cards?\nIs cryptocurrency accepted?\nI want to save a new card\nRemove my saved payment method\nMy payment keeps failing\nAccepted payment options",
+      "linked_response": "Accepted payment methods: Visa, Mastercard, Amex, Discover, PayPal, Apple Pay, Google Pay, Shop Pay, Klarna / Afterpay (BNPL), gift cards, and store credit. Bank transfer available for orders over $500. We do not accept cryptocurrency or cash on delivery. To update a saved card, go to 'My Account' → 'Payment Methods'.",
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "core.intent",
+    "pk": 15,
+    "fields": {
+      "name": "subscription_management",
+      "training_phrases": "How do I cancel my subscription?\nI want to upgrade my plan\nI want to downgrade my subscription\nPause my subscription\nResume my subscription\nWhen does my subscription renew?\nHow do I change my billing cycle?\nWhat features does my plan include?\nCan I switch to an annual plan?\nI was charged after cancellation\nHow do I manage my subscription?\nAdd a seat to my subscription\nRemove a user from my subscription\nChange my subscription plan",
+      "linked_response": "To manage your subscription: Log in → 'My Account' → 'Subscriptions'. You can upgrade, downgrade, pause (up to 3 months), or cancel. Cancellation takes effect at the end of the current billing period — you retain access until then. If charged after cancellation, contact support with your cancellation confirmation and we'll refund where applicable.",
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "core.intent",
+    "pk": 16,
+    "fields": {
+      "name": "account_creation",
+      "training_phrases": "How do I create an account?\nI want to sign up\nRegister a new account\nHow do I get started?\nCan I sign up with my email?\nI can't find the sign-up button\nWhat information do I need to register?\nCan I sign up with Google?\nHow do I create a business account?\nSign me up for an account\nI'm a new user, how do I start?\nIs registration free?\nCreate account\nNew account setup",
+      "linked_response": "To create an account: 1) Click 'Sign Up' on our website. 2) Enter your name, email, and a password. 3) Optionally sign up with Google or Facebook. 4) Verify your email via the confirmation email we send. Registration is free. Business accounts are available — select 'Create Business Account' and provide your company and VAT details.",
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "core.intent",
+    "pk": 17,
+    "fields": {
+      "name": "account_deletion",
+      "training_phrases": "I want to delete my account\nHow do I close my account?\nPlease remove my data\nI want to deactivate my account\nDelete all my information\nHow long does account deletion take?\nCan I reactivate a deleted account?\nI want to permanently delete my account\nHow do I unsubscribe and delete my account?\nRight to be forgotten request\nGDPR deletion request\nRemove my account and all associated data\nPermanently close account\nDelete my profile",
+      "linked_response": "To delete your account: Log in → 'My Account' → 'Settings' → 'Delete Account'. Deletion is permanent (order history, saved data, and subscriptions will be removed). Cancel any active subscriptions first. Under GDPR/data privacy laws, deletion is completed within 30 days. Deleted accounts cannot be reactivated. If you just want to stop emails, you can unsubscribe without deleting.",
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "core.intent",
+    "pk": 18,
+    "fields": {
+      "name": "password_reset",
+      "training_phrases": "I forgot my password\nHow do I reset my password?\nI can't log in\nSend me a password reset link\nI locked myself out of my account\nMy password isn't working\nReset password for my account\nI didn't receive the password reset email\nHow do I change my password?\nI changed my email and can't reset my password now\nPassword reset link has expired\nI need a new temporary password\nForgot login credentials\nCannot access my account",
+      "linked_response": "To reset your password: 1) Go to the login page and click 'Forgot Password?'. 2) Enter your email address. 3) Check your inbox (and Spam folder) for the reset email. 4) Click the link — it's valid for 1 hour. 5) Enter and confirm your new password. If you're not receiving the email, wait 5 minutes then try again, or contact support to verify the email on file.",
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "core.intent",
+    "pk": 19,
+    "fields": {
+      "name": "profile_update",
+      "training_phrases": "How do I update my email address?\nI want to change my phone number\nUpdate my shipping address\nHow do I change my profile picture?\nI need to update my name\nChange my date of birth\nUpdate my account details\nHow do I add a secondary address?\nI moved, how do I update my address?\nEdit my profile information\nChange my username\nUpdate my notification preferences\nChange profile settings\nEdit account information",
+      "linked_response": "To update your profile: Log in → click your name/avatar → 'My Profile' or 'Account Settings' → update the relevant field → 'Save Changes'. Note: changing your email requires verification via the new address. Changing your address affects future orders only — contact support to update an address on an order already dispatched.",
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "core.intent",
+    "pk": 20,
+    "fields": {
+      "name": "technical_support",
+      "training_phrases": "The website is not loading\nMy app keeps crashing\nI'm getting an error message\nThe page is blank\nI can't complete checkout\nThe payment page is broken\nImages are not showing on the site\nThe app is very slow\nI can't upload my photo\nError 500 on your website\nThe search function is not working\nI keep getting logged out\nYour website is down\nThe mobile app won't open\nVideos are not playing in the app",
+      "linked_response": "Please try these steps: 1) Refresh the page (Ctrl+R). 2) Clear browser cache and cookies. 3) Try a different browser or device. 4) Disable browser extensions. 5) Check our status page for known outages. For the mobile app: force-close, update to latest version, or reinstall. If the issue persists, please describe the error (include any error code) and I'll escalate it to our technical team.",
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "core.intent",
+    "pk": 21,
+    "fields": {
+      "name": "contact_agent",
+      "training_phrases": "I want to speak to a human\nConnect me to an agent\nTransfer me to customer support\nI need to talk to a real person\nCan I speak to a manager?\nEscalate my issue\nThe bot can't help me, I need a person\nLive chat please\nCan someone call me back?\nI want phone support\nPlease escalate this\nHuman support needed\nTalk to representative\nConnect me to a live agent",
+      "linked_response": "I'm connecting you to a live support agent now. Average wait time: 2–5 minutes. Please have ready: your account email, order number (if applicable), and a brief description of your issue. You can also reach us via phone: 1-800-SUPPORT (Mon–Fri, 9 AM–6 PM) or email: support@example.com (response within 24 hours).",
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "core.intent",
+    "pk": 22,
+    "fields": {
+      "name": "faq_general",
+      "training_phrases": "What are your business hours?\nWhere are you located?\nHow do I contact customer support?\nWhat is your phone number?\nDo you have a physical store?\nHow do I use this service?\nWhat can you help me with?\nIs your service available 24/7?\nWhat languages do you support?\nDo you have a mobile app?\nWhat is the minimum order amount?\nHow do I leave a review?\nGenerally how does this work?\nFrequently asked questions",
+      "linked_response": "Support hours: Mon–Fri 9 AM–6 PM EST (chatbot is 24/7). Contact: live chat, support@example.com, or call 1-800-SUPPORT. Mobile app: search 'SupportBot' on the App Store or Google Play. No minimum order value for domestic orders. Leave a review in your order history after purchase. Is there a specific question I can help with?",
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "core.intent",
+    "pk": 23,
+    "fields": {
+      "name": "privacy_policy",
+      "training_phrases": "What is your privacy policy?\nHow do you use my data?\nDo you sell my personal information?\nHow is my data protected?\nCan I opt out of marketing emails?\nHow do I manage my cookie preferences?\nWhat data do you collect about me?\nIs my payment information stored securely?\nHow do I access my personal data?\nDo you comply with GDPR?\nWhat are my data rights?\nI want to opt out of data collection\nData protection information\nPrivacy and security",
+      "linked_response": "Privacy summary: We collect your name, email, address, payment info (tokenised/encrypted), and browsing data. We use it to process orders and personalise your experience. We do NOT sell your data. All data is encrypted in transit (TLS) and at rest. Marketing opt-out: unsubscribe via any email or 'Notification Preferences'. GDPR/CCPA rights (access, correct, delete, export): 'My Account' → 'Privacy Settings'. Full policy: example.com/privacy",
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "core.intent",
+    "pk": 24,
+    "fields": {
+      "name": "promotion_inquiry",
+      "training_phrases": "Do you have any discount codes?\nHow do I apply a coupon?\nMy promo code isn't working\nAre there any current promotions?\nHow do I get a discount?\nDo you have a loyalty program?\nI have a referral code, how do I use it?\nWhen is the next sale?\nIs there a student discount?\nDo you offer bulk discounts?\nHow do I earn reward points?\nI didn't get my referral bonus\nDiscount and offers\nPromo code help",
+      "linked_response": "Promotions: Check our 'Offers' page or subscribe to our newsletter for codes. To apply a promo code: cart → checkout → 'Promo Code' field → 'Apply'. Loyalty: earn 1 point per $1 spent; 100 points = $5 off. Referral: share your link from 'My Account' → 'Refer a Friend' and earn $10 per successful referral. Student discount: verify via StudentBeans for 15% off.",
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "core.intent",
+    "pk": 25,
+    "fields": {
+      "name": "complaint_submission",
+      "training_phrases": "I want to file a complaint\nI'm not happy with the service\nI had a bad experience\nYour agent was rude to me\nI want to escalate a complaint\nI have been waiting too long for a resolution\nThis is unacceptable service\nI want to speak to a supervisor about my complaint\nHow do I submit a formal complaint?\nI'm very disappointed with your company\nNobody has gotten back to me\nMy issue has been ignored for weeks\nI want a written response to my complaint\nFile a formal complaint",
+      "linked_response": "I'm sorry to hear about your experience — we take all complaints seriously. To submit a formal complaint: go to 'Contact Us' → 'Submit a Complaint' on our website, fill in the form, and submit. You'll receive a reference number by email. Timeline: acknowledgement within 24 hours, investigation 3–5 business days, resolution communicated by email. I can also log this complaint directly for you right now — please describe your issue.",
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  }
+]

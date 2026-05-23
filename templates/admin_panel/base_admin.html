@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+
+{% block body %}
+<!-- Logout Modal -->
+<div id="logoutModal" class="hidden fixed inset-0 bg-black bg-opacity-50 items-center justify-center z-50 modal-backdrop">
+  <div class="bg-white rounded-lg shadow-lg w-96 p-6">
+    <h2 class="text-xl font-bold text-gray-800 mb-2">Confirm Logout</h2>
+    <p class="text-gray-600 mb-6">Are you sure you want to logout?</p>
+    <div class="flex gap-3">
+      <button class="flex-1 bg-gray-200 text-gray-800 py-2 rounded-lg close-modal" data-modal="logoutModal">Cancel</button>
+      <a href="{% url 'logout' %}" class="flex-1 bg-red-600 text-white py-2 rounded-lg text-center hover:bg-red-700">Logout</a>
+    </div>
+  </div>
+</div>
+
+{% block admin_modals %}{% endblock %}
+
+<div class="flex h-[100dvh] min-h-screen w-full">
+  <!-- Sidebar -->
+  <div id="adminSidebar" class="hidden w-64 shrink-0 flex-col bg-gray-900 md:flex">
+    <div class="p-6 border-b border-gray-700">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 bg-indigo-600 rounded-full flex items-center justify-center">
+          <i class="fas fa-robot text-white"></i>
+        </div>
+        <div>
+          <h2 class="font-bold text-white">SupportBot</h2>
+          <p class="text-xs text-gray-400">Admin Panel</p>
+        </div>
+      </div>
+    </div>
+    <nav class="flex-1 p-4 space-y-1 overflow-y-auto">
+      <a href="{% url 'admin_home' %}" class="sidebar-link {% if request.resolver_match.url_name == 'admin_home' %}active{% endif %} flex items-center gap-3 px-4 py-3 rounded-lg text-gray-300 hover:bg-gray-700 hover:text-white">
+        <i class="fas fa-home w-5"></i><span>Dashboard Home</span>
+      </a>
+      <a href="{% url 'admin_intents' %}" class="sidebar-link {% if request.resolver_match.url_name == 'admin_intents' %}active{% endif %} flex items-center gap-3 px-4 py-3 rounded-lg text-gray-300 hover:bg-gray-700 hover:text-white">
+        <i class="fas fa-lightbulb w-5"></i><span>Intent Manager</span>
+      </a>
+      <a href="{% url 'admin_history' %}" class="sidebar-link {% if request.resolver_match.url_name == 'admin_history' %}active{% endif %} flex items-center gap-3 px-4 py-3 rounded-lg text-gray-300 hover:bg-gray-700 hover:text-white">
+        <i class="fas fa-history w-5"></i><span>Conversation History</span>
+      </a>
+      <a href="{% url 'admin_live_chat' %}" class="sidebar-link {% if 'admin_live_chat' in request.resolver_match.url_name %}active{% endif %} flex items-center gap-3 px-4 py-3 rounded-lg text-gray-300 hover:bg-gray-700 hover:text-white">
+        <i class="fas fa-headset w-5"></i><span>Live Chat</span>
+      </a>
+      <a href="{% url 'admin_analytics' %}" class="sidebar-link {% if request.resolver_match.url_name == 'admin_analytics' %}active{% endif %} flex items-center gap-3 px-4 py-3 rounded-lg text-gray-300 hover:bg-gray-700 hover:text-white">
+        <i class="fas fa-chart-bar w-5"></i><span>Analytics</span>
+      </a>
+      <a href="{% url 'admin_rasa' %}" class="sidebar-link {% if request.resolver_match.url_name == 'admin_rasa' %}active{% endif %} flex items-center gap-3 px-4 py-3 rounded-lg text-gray-300 hover:bg-gray-700 hover:text-white">
+        <i class="fas fa-brain w-5"></i><span>Rasa NLP</span>
+      </a>
+      <a href="{% url 'admin_request_logs' %}" class="sidebar-link {% if request.resolver_match.url_name == 'admin_request_logs' %}active{% endif %} flex items-center gap-3 px-4 py-3 rounded-lg text-gray-300 hover:bg-gray-700 hover:text-white">
+        <i class="fas fa-server w-5"></i><span>Request Logs</span>
+      </a>
+      <a href="{% url 'admin_settings' %}" class="sidebar-link {% if request.resolver_match.url_name == 'admin_settings' %}active{% endif %} flex items-center gap-3 px-4 py-3 rounded-lg text-gray-300 hover:bg-gray-700 hover:text-white">
+        <i class="fas fa-cog w-5"></i><span>Settings</span>
+      </a>
+      <a href="{% url 'admin_users' %}" class="sidebar-link {% if request.resolver_match.url_name == 'admin_users' %}active{% endif %} flex items-center gap-3 px-4 py-3 rounded-lg text-gray-300 hover:bg-gray-700 hover:text-white">
+        <i class="fas fa-users-cog w-5"></i><span>User Management</span>
+      </a>
+    </nav>
+    <div class="p-4 border-t border-gray-700 space-y-1">
+      <a href="{% url 'admin_profile' %}" class="sidebar-link {% if request.resolver_match.url_name == 'admin_profile' %}active{% endif %} flex items-center gap-3 px-4 py-3 rounded-lg text-gray-300 hover:bg-gray-700 hover:text-white">
+        <i class="fas fa-user w-5"></i><span>Profile</span>
+      </a>
+      <button onclick="openModal('logoutModal')" class="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-gray-300 hover:bg-gray-700 hover:text-white">
+        <i class="fas fa-sign-out-alt w-5"></i><span>Logout</span>
+      </button>
+    </div>
+  </div>
+
+  <button id="adminSidebarToggle" class="md:hidden fixed top-4 left-4 z-40 bg-indigo-600 text-white p-2 rounded-lg">
+    <i class="fas fa-bars"></i>
+  </button>
+
+  <!-- Main Content -->
+  <div class="flex min-h-0 flex-1 flex-col overflow-hidden">
+    <!-- Header -->
+    <div class="flex shrink-0 items-center justify-between border-b border-gray-200 bg-white px-6 py-4">
+      <h1 class="text-2xl font-bold text-gray-800 ml-10 md:ml-0">{% block page_title %}Dashboard{% endblock %}</h1>
+      <div class="flex items-center gap-4">
+        <div class="text-right">
+          <p class="text-sm font-semibold text-gray-800">{{ request.user.get_full_name }}</p>
+          <p class="text-xs text-gray-500">Administrator</p>
+        </div>
+        <div class="w-10 h-10 bg-indigo-600 rounded-full flex items-center justify-center text-white">
+          <i class="fas fa-user"></i>
+        </div>
+      </div>
+    </div>
+
+    <div class="min-h-0 flex-1 overflow-y-auto bg-gray-50">
+      <div class="mx-auto min-h-0 w-full max-w-[1920px]">
+        {% block admin_content %}{% endblock %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  $('#adminSidebarToggle').click(function() { $('#adminSidebar').toggleClass('hidden flex'); });
+</script>
+{% block admin_scripts %}{% endblock %}
+{% endblock %}

@@ -1,0 +1,19 @@
+# =====================================================================
+# Rasa NLU environment requirements
+#
+# Python version: 3.8.10   <-- IMPORTANT: Rasa 3.6 only works with
+#                              Python 3.8, 3.9, or 3.10.  3.11+ is NOT
+#                              supported.  Use exactly 3.8.10 for parity
+#                              with the dev environment.
+#
+# Create the environment on a new machine:
+#   python3.8 -m venv rasa_env
+#   source rasa_env/bin/activate          # Linux / macOS
+#   rasa_env\Scripts\activate             # Windows
+#   pip install --upgrade pip==24.0
+#   pip install -r rasa_requirements.txt
+# =====================================================================
+
+# Core Rasa stack (transitive deps are resolved automatically by pip)
+rasa==3.6.21
+rasa-sdk==3.6.2

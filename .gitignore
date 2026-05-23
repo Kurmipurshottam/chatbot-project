@@ -1,0 +1,47 @@
+# Virtual Environment
+venv/
+env/
+rasa_env/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Django
+db.sqlite3
+media/
+staticfiles/
+
+# Environment
+.env
+
+# VS Code
+.vscode/
+
+# OS Files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Build
+dist/
+build/
+
+# Pytest
+.pytest_cache/
+
+# Migrations cache
+*/__pycache__/
+
+# Idea
+.idea/
+# Rasa
+rasa_project/.rasa/
+rasa_project/models/
+
+# Generated Files
+github_files.txt
+structure.txt

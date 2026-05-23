@@ -1,0 +1,434 @@
+version: "3.1"
+
+nlu:
+- intent: greet
+  examples: |
+    - Hello
+    - Hi there
+    - Hey
+    - Good morning
+    - Good afternoon
+    - Good evening
+    - Hi, I need help
+    - Hello, is anyone there?
+    - Hey, how are you?
+    - Howdy
+    - Greetings
+    - Hi bot
+    - Hello support
+    - Hi I have a question
+
+- intent: goodbye
+  examples: |
+    - Bye
+    - Goodbye
+    - See you later
+    - Take care
+    - That's all I needed
+    - Thanks, bye
+    - I'm done for now
+    - Have a good day
+    - Farewell
+    - Catch you later
+    - I'll come back later
+    - Signing off
+    - Goodnight
+    - I have to go now
+
+- intent: thankyou
+  examples: |
+    - Thank you
+    - Thanks
+    - Thanks a lot
+    - Much appreciated
+    - That was helpful
+    - Great, thanks!
+    - Awesome, thank you
+    - Thanks for the help
+    - You've been very helpful
+    - I appreciate it
+    - That's exactly what I needed
+    - Thank you so much
+    - Perfect thanks
+    - Thank you very much
+
+- intent: order_tracking
+  examples: |
+    - Where is my order?
+    - Track my package
+    - Show order status
+    - I want to check my order status
+    - My shipment has not arrived yet
+    - What is the status of my delivery?
+    - Has my order been dispatched?
+    - How do I track my parcel?
+    - When will my order arrive?
+    - I haven't received my package
+    - Can you tell me where my package is right now?
+    - Is my order on the way?
+    - Order confirmation says shipped but I see nothing
+    - Track order ORD-98765
+    - My order number is 12345 can you track it
+
+- intent: order_cancellation
+  examples: |
+    - I want to cancel my order
+    - How do I cancel an order?
+    - Cancel order 12345
+    - I changed my mind, please cancel
+    - Stop my order before it ships
+    - I no longer want this item
+    - Can I still cancel my order?
+    - Please cancel my recent purchase
+    - I ordered by mistake, how to cancel?
+    - I need to cancel before delivery
+    - How long do I have to cancel an order?
+    - Is it possible to cancel a confirmed order?
+    - I want to stop the delivery
+    - Undo my last order
+
+- intent: order_modification
+  examples: |
+    - I want to change my order
+    - Can I update the quantity on my order?
+    - Modify my order
+    - I want to add an item to my existing order
+    - Change the colour of my order
+    - Can I change the size I ordered?
+    - I'd like to swap one item for another
+    - How do I edit my order before it ships?
+    - I ordered the wrong variant
+    - Can I update the delivery address on my order?
+    - Is it too late to change my order details?
+    - I need to remove an item from my order
+    - I ordered the wrong size
+    - Change my order details
+
+- intent: refund_request
+  examples: |
+    - I want a refund
+    - How do I get my money back?
+    - Can I get a refund?
+    - I received the wrong product
+    - The item was damaged on arrival
+    - Please refund my purchase
+    - I want to return and get my money back
+    - Initiate a refund for my order
+    - How long does a refund take?
+    - My refund has not been processed yet
+    - I returned the item but got no refund
+    - I never received my order, I want a refund
+    - Refund status for order ORD-12345
+    - How do I request a refund online?
+    - I want my money returned
+
+- intent: return_policy
+  examples: |
+    - What is your return policy?
+    - How do I return an item?
+    - Can I return something I already opened?
+    - How many days do I have to return a product?
+    - What items cannot be returned?
+    - Do you accept returns after 30 days?
+    - How do I send back a product?
+    - Where do I drop off returns?
+    - Is return shipping free?
+    - What is the process for returning damaged goods?
+    - Do I need the original packaging to return?
+    - Can I exchange instead of returning?
+    - I want to know the return window
+    - Return policy information
+
+- intent: shipping_information
+  examples: |
+    - How long does shipping take?
+    - What shipping options do you have?
+    - Do you offer express delivery?
+    - What is the cost of shipping?
+    - Do you ship internationally?
+    - How much is overnight shipping?
+    - What courier do you use?
+    - Free shipping threshold?
+    - Does my order qualify for free shipping?
+    - How fast is standard delivery?
+    - Do you ship to PO boxes?
+    - What countries do you deliver to?
+    - When will my order be dispatched?
+    - Same day delivery available?
+    - Shipping times and costs
+
+- intent: delivery_issue
+  examples: |
+    - My package was damaged
+    - I received the wrong item
+    - My parcel is missing
+    - The delivery address was wrong
+    - Package was delivered to wrong house
+    - My order arrived incomplete
+    - Part of my order is missing
+    - I was home but no one knocked
+    - Delivery failed but no card was left
+    - My package was marked delivered but I got nothing
+    - Item arrived broken
+    - Someone stole my package from the doorstep
+    - The seal on the package was broken
+    - I only received one item out of three
+    - Delivery problem
+
+- intent: product_information
+  examples: |
+    - Tell me more about this product
+    - What are the specifications of this item?
+    - Does this product come with a warranty?
+    - What materials is this made of?
+    - Is this product waterproof?
+    - What colours are available?
+    - What sizes does this come in?
+    - How do I use this product?
+    - What accessories are included?
+    - Is this compatible with my device?
+    - What is the weight of this item?
+    - Does it come with a user manual?
+    - What is the battery life of this product?
+    - Does this product require assembly?
+    - Product details and specs
+
+- intent: product_availability
+  examples: |
+    - Is this item in stock?
+    - When will it be back in stock?
+    - Do you have this in size medium?
+    - Is the blue version available?
+    - Can I pre-order this?
+    - How many are left in stock?
+    - Notify me when back in stock
+    - This product shows out of stock
+    - Do you have a waitlist?
+    - Is there an ETA for restock?
+    - Stock availability for product XYZ
+    - How do I get notified about restocks?
+    - Is it available in my size?
+    - Out of stock when will it be available
+
+- intent: billing_inquiry
+  examples: |
+    - I have a question about my invoice
+    - My card was charged twice
+    - I was overcharged
+    - There is an unexpected charge on my account
+    - Can I get a copy of my invoice?
+    - I need a receipt for my purchase
+    - I was charged the wrong amount
+    - When will I receive my invoice?
+    - Why does my bill show a different amount?
+    - There's a charge I don't recognise
+    - Can I get an itemised bill?
+    - My statement shows a refund but my account doesn't
+    - I need an invoice for business expenses
+    - Billing question about my account
+
+- intent: payment_methods
+  examples: |
+    - What payment methods do you accept?
+    - Do you accept PayPal?
+    - Can I pay with credit card?
+    - Is Apple Pay supported?
+    - Do you accept Google Pay?
+    - Can I pay on delivery?
+    - Do you support bank transfer?
+    - How do I update my payment details?
+    - Can I split the payment?
+    - Do you accept gift cards?
+    - Is cryptocurrency accepted?
+    - I want to save a new card
+    - Remove my saved payment method
+    - My payment keeps failing
+    - Accepted payment options
+
+- intent: subscription_management
+  examples: |
+    - How do I cancel my subscription?
+    - I want to upgrade my plan
+    - I want to downgrade my subscription
+    - Pause my subscription
+    - Resume my subscription
+    - When does my subscription renew?
+    - How do I change my billing cycle?
+    - What features does my plan include?
+    - Can I switch to an annual plan?
+    - I was charged after cancellation
+    - How do I manage my subscription?
+    - Add a seat to my subscription
+    - Remove a user from my subscription
+    - Change my subscription plan
+
+- intent: account_creation
+  examples: |
+    - How do I create an account?
+    - I want to sign up
+    - Register a new account
+    - How do I get started?
+    - Can I sign up with my email?
+    - I can't find the sign-up button
+    - What information do I need to register?
+    - Can I sign up with Google?
+    - How do I create a business account?
+    - Sign me up for an account
+    - I'm a new user, how do I start?
+    - Is registration free?
+    - Create account
+    - New account setup
+
+- intent: account_deletion
+  examples: |
+    - I want to delete my account
+    - How do I close my account?
+    - Please remove my data
+    - I want to deactivate my account
+    - Delete all my information
+    - How long does account deletion take?
+    - Can I reactivate a deleted account?
+    - I want to permanently delete my account
+    - How do I unsubscribe and delete my account?
+    - Right to be forgotten request
+    - GDPR deletion request
+    - Remove my account and all associated data
+    - Permanently close account
+    - Delete my profile
+
+- intent: password_reset
+  examples: |
+    - I forgot my password
+    - How do I reset my password?
+    - I can't log in
+    - Send me a password reset link
+    - I locked myself out of my account
+    - My password isn't working
+    - Reset password for my account
+    - I didn't receive the password reset email
+    - How do I change my password?
+    - I changed my email and can't reset my password now
+    - Password reset link has expired
+    - I need a new temporary password
+    - Forgot login credentials
+    - Cannot access my account
+
+- intent: profile_update
+  examples: |
+    - How do I update my email address?
+    - I want to change my phone number
+    - Update my shipping address
+    - How do I change my profile picture?
+    - I need to update my name
+    - Change my date of birth
+    - Update my account details
+    - How do I add a secondary address?
+    - I moved, how do I update my address?
+    - Edit my profile information
+    - Change my username
+    - Update my notification preferences
+    - Change profile settings
+    - Edit account information
+
+- intent: technical_support
+  examples: |
+    - The website is not loading
+    - My app keeps crashing
+    - I'm getting an error message
+    - The page is blank
+    - I can't complete checkout
+    - The payment page is broken
+    - Images are not showing on the site
+    - The app is very slow
+    - I can't upload my photo
+    - Error 500 on your website
+    - The search function is not working
+    - I keep getting logged out
+    - Your website is down
+    - The mobile app won't open
+    - Videos are not playing in the app
+
+- intent: contact_agent
+  examples: |
+    - I want to speak to a human
+    - Connect me to an agent
+    - Transfer me to customer support
+    - I need to talk to a real person
+    - Can I speak to a manager?
+    - Escalate my issue
+    - The bot can't help me, I need a person
+    - Live chat please
+    - Can someone call me back?
+    - I want phone support
+    - Please escalate this
+    - Human support needed
+    - Talk to representative
+    - Connect me to a live agent
+
+- intent: faq_general
+  examples: |
+    - What are your business hours?
+    - Where are you located?
+    - How do I contact customer support?
+    - What is your phone number?
+    - Do you have a physical store?
+    - How do I use this service?
+    - What can you help me with?
+    - Is your service available 24/7?
+    - What languages do you support?
+    - Do you have a mobile app?
+    - What is the minimum order amount?
+    - How do I leave a review?
+    - Generally how does this work?
+    - Frequently asked questions
+
+- intent: privacy_policy
+  examples: |
+    - What is your privacy policy?
+    - How do you use my data?
+    - Do you sell my personal information?
+    - How is my data protected?
+    - Can I opt out of marketing emails?
+    - How do I manage my cookie preferences?
+    - What data do you collect about me?
+    - Is my payment information stored securely?
+    - How do I access my personal data?
+    - Do you comply with GDPR?
+    - What are my data rights?
+    - I want to opt out of data collection
+    - Data protection information
+    - Privacy and security
+
+- intent: promotion_inquiry
+  examples: |
+    - Do you have any discount codes?
+    - How do I apply a coupon?
+    - My promo code isn't working
+    - Are there any current promotions?
+    - How do I get a discount?
+    - Do you have a loyalty program?
+    - I have a referral code, how do I use it?
+    - When is the next sale?
+    - Is there a student discount?
+    - Do you offer bulk discounts?
+    - How do I earn reward points?
+    - I didn't get my referral bonus
+    - Discount and offers
+    - Promo code help
+
+- intent: complaint_submission
+  examples: |
+    - I want to file a complaint
+    - I'm not happy with the service
+    - I had a bad experience
+    - Your agent was rude to me
+    - I want to escalate a complaint
+    - I have been waiting too long for a resolution
+    - This is unacceptable service
+    - I want to speak to a supervisor about my complaint
+    - How do I submit a formal complaint?
+    - I'm very disappointed with your company
+    - Nobody has gotten back to me
+    - My issue has been ignored for weeks
+    - I want a written response to my complaint
+    - File a formal complaint

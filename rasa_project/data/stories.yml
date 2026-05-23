@@ -1,0 +1,127 @@
+version: "3.1"
+
+stories:
+- story: greet conversation
+  steps:
+  - intent: greet
+  - action: utter_greet
+
+- story: goodbye conversation
+  steps:
+  - intent: goodbye
+  - action: utter_goodbye
+
+- story: thankyou conversation
+  steps:
+  - intent: thankyou
+  - action: utter_thankyou
+
+- story: order_tracking conversation
+  steps:
+  - intent: order_tracking
+  - action: utter_order_tracking
+
+- story: order_cancellation conversation
+  steps:
+  - intent: order_cancellation
+  - action: utter_order_cancellation
+
+- story: order_modification conversation
+  steps:
+  - intent: order_modification
+  - action: utter_order_modification
+
+- story: refund_request conversation
+  steps:
+  - intent: refund_request
+  - action: utter_refund_request
+
+- story: return_policy conversation
+  steps:
+  - intent: return_policy
+  - action: utter_return_policy
+
+- story: shipping_information conversation
+  steps:
+  - intent: shipping_information
+  - action: utter_shipping_information
+
+- story: delivery_issue conversation
+  steps:
+  - intent: delivery_issue
+  - action: utter_delivery_issue
+
+- story: product_information conversation
+  steps:
+  - intent: product_information
+  - action: utter_product_information
+
+- story: product_availability conversation
+  steps:
+  - intent: product_availability
+  - action: utter_product_availability
+
+- story: billing_inquiry conversation
+  steps:
+  - intent: billing_inquiry
+  - action: utter_billing_inquiry
+
+- story: payment_methods conversation
+  steps:
+  - intent: payment_methods
+  - action: utter_payment_methods
+
+- story: subscription_management conversation
+  steps:
+  - intent: subscription_management
+  - action: utter_subscription_management
+
+- story: account_creation conversation
+  steps:
+  - intent: account_creation
+  - action: utter_account_creation
+
+- story: account_deletion conversation
+  steps:
+  - intent: account_deletion
+  - action: utter_account_deletion
+
+- story: password_reset conversation
+  steps:
+  - intent: password_reset
+  - action: utter_password_reset
+
+- story: profile_update conversation
+  steps:
+  - intent: profile_update
+  - action: utter_profile_update
+
+- story: technical_support conversation
+  steps:
+  - intent: technical_support
+  - action: utter_technical_support
+
+- story: contact_agent conversation
+  steps:
+  - intent: contact_agent
+  - action: utter_contact_agent
+
+- story: faq_general conversation
+  steps:
+  - intent: faq_general
+  - action: utter_faq_general
+
+- story: privacy_policy conversation
+  steps:
+  - intent: privacy_policy
+  - action: utter_privacy_policy
+
+- story: promotion_inquiry conversation
+  steps:
+  - intent: promotion_inquiry
+  - action: utter_promotion_inquiry
+
+- story: complaint_submission conversation
+  steps:
+  - intent: complaint_submission
+  - action: utter_complaint_submission

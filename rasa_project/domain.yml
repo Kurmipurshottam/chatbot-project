@@ -1,0 +1,107 @@
+version: "3.1"
+
+intents:
+  - greet
+  - goodbye
+  - thankyou
+  - order_tracking
+  - order_cancellation
+  - order_modification
+  - refund_request
+  - return_policy
+  - shipping_information
+  - delivery_issue
+  - product_information
+  - product_availability
+  - billing_inquiry
+  - payment_methods
+  - subscription_management
+  - account_creation
+  - account_deletion
+  - password_reset
+  - profile_update
+  - technical_support
+  - contact_agent
+  - faq_general
+  - privacy_policy
+  - promotion_inquiry
+  - complaint_submission
+
+responses:
+  utter_greet:
+    - text: "Hello! Welcome to SupportBot. I'm here to guide you through any questions or issues you may have. How can I help you today?"
+  utter_goodbye:
+    - text: "Thank you for contacting us. Have a wonderful day! If you need help again, don't hesitate to come back. Goodbye!"
+  utter_thankyou:
+    - text: "You're very welcome! I'm glad I could help. Is there anything else I can assist you with today?"
+  utter_order_tracking:
+    - text: "To track your order: 1) Log in to your account. 2) Go to 'My Orders'. 3) Click 'Track Order' on the relevant order. You can also use the tracking link in your shipping confirmation email. If the tracking number is not working yet, please wait 24 hours after dispatch for the courier's system to update."
+  utter_order_cancellation:
+    - text: "To cancel an order: 1) Log in and go to 'My Orders'. 2) Select the order. 3) Click 'Cancel Order' and choose a reason. 4) Confirm. Important: cancellation is only possible before the order is dispatched. If already shipped, you will need to request a return. Refunds are processed within 3–5 business days."
+  utter_order_modification:
+    - text: "To modify an order, go to 'My Orders' and click 'Edit Order' — this is only available before the order enters 'Processing'. If the option is unavailable, please contact a support agent immediately with your order number and the change required. We'll do our best to assist before dispatch."
+  utter_refund_request:
+    - text: "To request a refund: 1) Log in → 'My Orders'. 2) Select the order. 3) Click 'Request Refund', choose items and reason. 4) Submit. Refunds are processed in 5–7 business days to your original payment method. You'll receive a confirmation email. If you haven't received it after 7 days, please contact a support agent."
+  utter_return_policy:
+    - text: "Our return policy: 30-day return window from delivery date. Items must be unused and in original packaging. Non-returnable: perishables, digital downloads, personalised items, and Final Sale items. Returns are free for damaged or incorrect items. To start a return, go to 'My Orders' → select item → 'Initiate Return'."
+  utter_shipping_information:
+    - text: "Shipping options: Standard (5–7 days, free on orders $50+), Express (2–3 days, $8.99), Overnight (next day, $19.99), International (10–21 days, from $14.99). We ship to 50+ countries. Orders placed before 2 PM on business days ship the same day. A tracking number is emailed on dispatch."
+  utter_delivery_issue:
+    - text: "For delivery issues: Damaged item — photograph the damage and go to 'My Orders' → 'Report Issue'. Wrong item — select 'Received Wrong Item'; a prepaid return label will be emailed. Missing package — wait 24 hours, check with neighbours, then contact us with your order number for an investigation. Incomplete order — check if items ship separately."
+  utter_product_information:
+    - text: "Full product details — including specifications, dimensions, materials, compatibility, warranty, and care instructions — are listed on the product page under the 'Specifications' and 'Description' tabs. Customer reviews are also available. If you need information not shown on the page, share the product name or SKU and I'll look it up."
+  utter_product_availability:
+    - text: "To check availability, open the product page and look at the stock indicator next to 'Add to Cart'. Select your size/colour as availability varies by variant. If out of stock, click 'Notify Me' to receive an email when it's back. Pre-orders are available on select items. We restock popular items frequently — check back soon!"
+  utter_billing_inquiry:
+    - text: "For billing: View invoices at 'My Account' → 'Order History' → select order → 'Download Invoice'. For a duplicate charge, check if one is a temporary pre-authorisation (clears in 3–5 days). To dispute a charge, go to 'Order History' → 'Dispute Charge'. For a business/VAT invoice, contact support with your company name and VAT number."
+  utter_payment_methods:
+    - text: "Accepted payment methods: Visa, Mastercard, Amex, Discover, PayPal, Apple Pay, Google Pay, Shop Pay, Klarna / Afterpay (BNPL), gift cards, and store credit. Bank transfer available for orders over $500. We do not accept cryptocurrency or cash on delivery. To update a saved card, go to 'My Account' → 'Payment Methods'."
+  utter_subscription_management:
+    - text: "To manage your subscription: Log in → 'My Account' → 'Subscriptions'. You can upgrade, downgrade, pause (up to 3 months), or cancel. Cancellation takes effect at the end of the current billing period — you retain access until then. If charged after cancellation, contact support with your cancellation confirmation and we'll refund where applicable."
+  utter_account_creation:
+    - text: "To create an account: 1) Click 'Sign Up' on our website. 2) Enter your name, email, and a password. 3) Optionally sign up with Google or Facebook. 4) Verify your email via the confirmation email we send. Registration is free. Business accounts are available — select 'Create Business Account' and provide your company and VAT details."
+  utter_account_deletion:
+    - text: "To delete your account: Log in → 'My Account' → 'Settings' → 'Delete Account'. Deletion is permanent (order history, saved data, and subscriptions will be removed). Cancel any active subscriptions first. Under GDPR/data privacy laws, deletion is completed within 30 days. Deleted accounts cannot be reactivated. If you just want to stop emails, you can unsubscribe without deleting."
+  utter_password_reset:
+    - text: "To reset your password: 1) Go to the login page and click 'Forgot Password?'. 2) Enter your email address. 3) Check your inbox (and Spam folder) for the reset email. 4) Click the link — it's valid for 1 hour. 5) Enter and confirm your new password. If you're not receiving the email, wait 5 minutes then try again, or contact support to verify the email on file."
+  utter_profile_update:
+    - text: "To update your profile: Log in → click your name/avatar → 'My Profile' or 'Account Settings' → update the relevant field → 'Save Changes'. Note: changing your email requires verification via the new address. Changing your address affects future orders only — contact support to update an address on an order already dispatched."
+  utter_technical_support:
+    - text: "Please try these steps: 1) Refresh the page (Ctrl+R). 2) Clear browser cache and cookies. 3) Try a different browser or device. 4) Disable browser extensions. 5) Check our status page for known outages. For the mobile app: force-close, update to latest version, or reinstall. If the issue persists, please describe the error (include any error code) and I'll escalate it to our technical team."
+  utter_contact_agent:
+    - text: "I'm connecting you to a live support agent now. Average wait time: 2–5 minutes. Please have ready: your account email, order number (if applicable), and a brief description of your issue. You can also reach us via phone: 1-800-SUPPORT (Mon–Fri, 9 AM–6 PM) or email: support@example.com (response within 24 hours)."
+  utter_faq_general:
+    - text: "Support hours: Mon–Fri 9 AM–6 PM EST (chatbot is 24/7). Contact: live chat, support@example.com, or call 1-800-SUPPORT. Mobile app: search 'SupportBot' on the App Store or Google Play. No minimum order value for domestic orders. Leave a review in your order history after purchase. Is there a specific question I can help with?"
+  utter_privacy_policy:
+    - text: "Privacy summary: We collect your name, email, address, payment info (tokenised/encrypted), and browsing data. We use it to process orders and personalise your experience. We do NOT sell your data. All data is encrypted in transit (TLS) and at rest. Marketing opt-out: unsubscribe via any email or 'Notification Preferences'. GDPR/CCPA rights (access, correct, delete, export): 'My Account' → 'Privacy Settings'. Full policy: example.com/privacy"
+  utter_promotion_inquiry:
+    - text: "Promotions: Check our 'Offers' page or subscribe to our newsletter for codes. To apply a promo code: cart → checkout → 'Promo Code' field → 'Apply'. Loyalty: earn 1 point per $1 spent; 100 points = $5 off. Referral: share your link from 'My Account' → 'Refer a Friend' and earn $10 per successful referral. Student discount: verify via StudentBeans for 15% off."
+  utter_complaint_submission:
+    - text: "I'm sorry to hear about your experience — we take all complaints seriously. To submit a formal complaint: go to 'Contact Us' → 'Submit a Complaint' on our website, fill in the form, and submit. You'll receive a reference number by email. Timeline: acknowledgement within 24 hours, investigation 3–5 business days, resolution communicated by email. I can also log this complaint directly for you right now — please describe your issue."
+
+actions:
+  - utter_greet
+  - utter_goodbye
+  - utter_thankyou
+  - utter_order_tracking
+  - utter_order_cancellation
+  - utter_order_modification
+  - utter_refund_request
+  - utter_return_policy
+  - utter_shipping_information
+  - utter_delivery_issue
+  - utter_product_information
+  - utter_product_availability
+  - utter_billing_inquiry
+  - utter_payment_methods
+  - utter_subscription_management
+  - utter_account_creation
+  - utter_account_deletion
+  - utter_password_reset
+  - utter_profile_update
+  - utter_technical_support
+  - utter_contact_agent
+  - utter_faq_general
+  - utter_privacy_policy
+  - utter_promotion_inquiry
+  - utter_complaint_submission

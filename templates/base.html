@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}SupportBot AI{% endblock %}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+  <style>
+    html, body { min-height: 100%; min-height: 100dvh; }
+    @keyframes fadeInUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+    @keyframes typing { 0%,60%,100% { opacity:.4; } 30% { opacity:1; } }
+    @keyframes slideIn { from { transform:translateX(-100%); } to { transform:translateX(0); } }
+    .animate-fadeInUp { animation: fadeInUp .3s ease-out; }
+    .typing-indicator span { animation: typing 1.4s infinite; }
+    .typing-indicator span:nth-child(2) { animation-delay:.2s; }
+    .typing-indicator span:nth-child(3) { animation-delay:.4s; }
+    .sidebar-link.active { background-color:#4f46e5; color:white; }
+    .sidebar-link { transition: all .2s ease; }
+    .toggle-switch { position:relative; display:inline-block; width:50px; height:24px; }
+    .toggle-switch input { opacity:0; width:0; height:0; }
+    .toggle-slider { position:absolute; cursor:pointer; top:0; left:0; right:0; bottom:0; background-color:#cbd5e1; transition:.4s; border-radius:24px; }
+    .toggle-slider:before { position:absolute; content:""; height:18px; width:18px; left:3px; bottom:3px; background-color:white; transition:.4s; border-radius:50%; }
+    input:checked + .toggle-slider { background-color:#4f46e5; }
+    input:checked + .toggle-slider:before { transform:translateX(26px); }
+    ::-webkit-scrollbar { width:8px; }
+    ::-webkit-scrollbar-track { background:#f1f5f9; }
+    ::-webkit-scrollbar-thumb { background:#cbd5e1; border-radius:4px; }
+    tbody tr { transition: background-color .2s ease; }
+    tbody tr:hover { background-color:#f8fafc; }
+    .chat-message { animation: fadeInUp .3s ease-out; }
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="min-h-[100dvh] min-h-screen bg-gray-50 text-gray-900 antialiased">
+
+<!-- Toast Container -->
+<div id="toastContainer" class="fixed top-5 right-5 z-[9999] space-y-2"></div>
+
+{% block body %}{% endblock %}
+
+<script>
+  const CSRF_TOKEN = '{{ csrf_token }}';
+
+  function showToast(message, type) {
+    type = type || 'success';
+    var colors = { success:'bg-green-500', error:'bg-red-500', warning:'bg-yellow-500', info:'bg-blue-500' };
+    var icons = { success:'fa-check-circle', error:'fa-times-circle', warning:'fa-exclamation-triangle', info:'fa-info-circle' };
+    var wrap = document.createElement('div');
+    wrap.className = 'flex items-center gap-3 px-5 py-3 rounded-lg text-white shadow-lg ' +
+      (colors[type] || colors.info) + ' animate-fadeInUp min-w-[280px]';
+    var icon = document.createElement('i');
+    icon.className = 'fas ' + (icons[type] || icons.info);
+    var span = document.createElement('span');
+    span.textContent = message == null ? '' : String(message);
+    wrap.appendChild(icon);
+    wrap.appendChild(span);
+    var $toast = $(wrap);
+    $('#toastContainer').append($toast);
+    setTimeout(function() {
+      $toast.fadeOut(400, function() { $toast.remove(); });
+    }, 3500);
+  }
+
+  function openModal(id) { $('#'+id).removeClass('hidden').addClass('flex'); }
+  function closeModal(id) { $('#'+id).addClass('hidden').removeClass('flex'); }
+
+  $(document).on('click', '.close-modal', function() {
+    closeModal($(this).data('modal'));
+  });
+
+  $(document).on('click', '.modal-backdrop', function(e) {
+    if ($(e.target).hasClass('modal-backdrop')) {
+      $(this).addClass('hidden').removeClass('flex');
+    }
+  });
+
+  $(function() {
+    {% if messages %}
+    {% for message in messages %}
+    (function() {
+      var tags = "{{ message.tags|escapejs }}";
+      var t = 'info';
+      if (tags.indexOf('error') !== -1) t = 'error';
+      else if (tags.indexOf('warning') !== -1) t = 'warning';
+      else if (tags.indexOf('success') !== -1) t = 'success';
+      showToast("{{ message|escapejs }}", t);
+    })();
+    {% endfor %}
+    {% endif %}
+  });
+</script>
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,188 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% block title %}Intent Manager - SupportBot AI{% endblock %}
+{% block page_title %}Intent Manager{% endblock %}
+
+{% block admin_modals %}
+<!-- Add / Edit Intent Modal -->
+<div id="intentModal" class="hidden fixed inset-0 bg-black bg-opacity-50 items-center justify-center z-50 modal-backdrop">
+  <div class="bg-white rounded-lg shadow-lg w-full max-w-lg p-6">
+    <div class="flex justify-between items-center mb-4">
+      <h2 class="text-xl font-bold text-gray-800" id="intentModalTitle">Add Intent</h2>
+      <button class="text-gray-500 hover:text-gray-700 close-modal" data-modal="intentModal">
+        <i class="fas fa-times text-xl"></i>
+      </button>
+    </div>
+    <form id="intentForm" class="space-y-4">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="save" />
+      <input type="hidden" name="intent_id" id="intentId" value="" />
+      <div>
+        <label class="block text-gray-700 font-semibold mb-1">Intent Name</label>
+        <input type="text" name="name" id="intentName" placeholder="e.g., order_tracking"
+          class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-indigo-500" required />
+      </div>
+      <div>
+        <label class="block text-gray-700 font-semibold mb-1">Training Phrases
+          <span class="font-normal text-gray-500 text-xs">(one phrase per line)</span>
+        </label>
+        <textarea name="training_phrases" id="intentPhrases" rows="5"
+          placeholder="Where is my order?&#10;Track my package&#10;Show order status"
+          class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-indigo-500" required></textarea>
+      </div>
+      <div>
+        <label class="block text-gray-700 font-semibold mb-1">Bot Response</label>
+        <input type="text" name="linked_response" id="intentResponse"
+          placeholder="Your order is being processed. Please allow 3-5 business days."
+          class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-indigo-500" required />
+      </div>
+      <div class="flex items-center gap-2">
+        <input type="checkbox" name="is_active" id="intentActive" class="w-4 h-4 text-indigo-600" checked />
+        <label for="intentActive" class="text-gray-700 font-semibold">Active</label>
+      </div>
+      <div class="flex gap-3 pt-2">
+        <button type="button" class="flex-1 bg-gray-200 text-gray-800 py-2 rounded-lg hover:bg-gray-300 close-modal" data-modal="intentModal">Cancel</button>
+        <button type="submit" class="flex-1 bg-indigo-600 text-white py-2 rounded-lg hover:bg-indigo-700">Save Intent</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Delete Confirm Modal -->
+<div id="deleteIntentModal" class="hidden fixed inset-0 bg-black bg-opacity-50 items-center justify-center z-50 modal-backdrop">
+  <div class="bg-white rounded-lg shadow-lg w-96 p-6 text-center">
+    <i class="fas fa-exclamation-triangle text-red-500 text-4xl mb-4"></i>
+    <h2 class="text-xl font-bold text-gray-800 mb-2">Delete Intent</h2>
+    <p class="text-gray-600 mb-6">This will also delete all linked responses. Are you sure?</p>
+    <input type="hidden" id="deleteIntentId" />
+    <div class="flex gap-3">
+      <button class="flex-1 bg-gray-200 text-gray-800 py-2 rounded-lg close-modal" data-modal="deleteIntentModal">Cancel</button>
+      <button id="confirmDeleteIntent" class="flex-1 bg-red-600 text-white py-2 rounded-lg hover:bg-red-700">Delete</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block admin_content %}
+<div class="p-6 space-y-4">
+
+  <!-- Toolbar -->
+  <div class="flex justify-between items-center">
+    <p class="text-gray-600 text-sm">{{ intents.count }} intent{{ intents.count|pluralize }} stored</p>
+    <button type="button" onclick="openAddIntent()" class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-600 text-white hover:bg-indigo-700" title="Add Intent" aria-label="Add Intent">
+      <i class="fas fa-plus text-lg" aria-hidden="true"></i>
+    </button>
+  </div>
+
+  <!-- Intents Table -->
+  <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-x-auto">
+    <table class="w-full">
+      <thead>
+        <tr class="bg-gray-50 border-b border-gray-200">
+          <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Name</th>
+          <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Phrases</th>
+          <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Response Preview</th>
+          <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Status</th>
+          <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for intent in intents %}
+        <tr class="border-b border-gray-100">
+          <td class="px-6 py-4 text-sm font-semibold text-gray-800">{{ intent.name }}</td>
+          <td class="px-6 py-4 text-sm text-gray-600">{{ intent.phrases_count }} phrase{{ intent.phrases_count|pluralize }}</td>
+          <td class="px-6 py-4 text-sm text-gray-600 max-w-xs truncate">{{ intent.linked_response|truncatechars:60 }}</td>
+          <td class="px-6 py-4 text-sm">
+            {% if intent.is_active %}
+              <span class="px-2 py-1 bg-green-100 text-green-800 rounded-full text-xs font-semibold">Active</span>
+            {% else %}
+              <span class="px-2 py-1 bg-gray-100 text-gray-600 rounded-full text-xs font-semibold">Inactive</span>
+            {% endif %}
+          </td>
+          <td class="px-6 py-4 text-sm">
+            <div class="flex flex-wrap items-center gap-2">
+            <button type="button" class="edit-intent-btn inline-flex h-9 w-9 items-center justify-center rounded-lg text-indigo-600 hover:bg-indigo-50" data-id="{{ intent.pk }}" title="Edit" aria-label="Edit">
+              <i class="fas fa-edit" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="delete-intent-btn inline-flex h-9 w-9 items-center justify-center rounded-lg text-red-600 hover:bg-red-50" data-id="{{ intent.pk }}" title="Delete" aria-label="Delete">
+              <i class="fas fa-trash" aria-hidden="true"></i>
+            </button>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="5" class="px-6 py-10 text-center text-gray-400">
+            <i class="fas fa-lightbulb text-3xl mb-2 block"></i>
+            No intents yet. Click "Add Intent" to create your first one.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block admin_scripts %}
+<script>
+  const INTENTS_URL = '{% url "admin_intents" %}';
+
+  function openAddIntent() {
+    // Reset form for a fresh "add" operation
+    $('#intentModalTitle').text('Add Intent');
+    $('#intentId').val('');
+    $('#intentName').val('');
+    $('#intentPhrases').val('');
+    $('#intentResponse').val('');
+    $('#intentActive').prop('checked', true);
+    openModal('intentModal');
+  }
+
+  // Load intent data into form for editing
+  $(document).on('click', '.edit-intent-btn', function () {
+    const id = $(this).data('id');
+    $.post(INTENTS_URL, { action: 'get', intent_id: id, csrfmiddlewaretoken: CSRF_TOKEN }, function (data) {
+      $('#intentModalTitle').text('Edit Intent');
+      $('#intentId').val(data.id);
+      $('#intentName').val(data.name);
+      $('#intentPhrases').val(data.training_phrases);
+      $('#intentResponse').val(data.linked_response);
+      $('#intentActive').prop('checked', data.is_active);
+      openModal('intentModal');
+    });
+  });
+
+  // Show delete confirmation
+  $(document).on('click', '.delete-intent-btn', function () {
+    $('#deleteIntentId').val($(this).data('id'));
+    openModal('deleteIntentModal');
+  });
+
+  // Confirm delete
+  $('#confirmDeleteIntent').click(function () {
+    const id = $('#deleteIntentId').val();
+    $.post(INTENTS_URL, { action: 'delete', intent_id: id, csrfmiddlewaretoken: CSRF_TOKEN }, function (data) {
+      if (data.success) {
+        closeModal('deleteIntentModal');
+        showToast('Intent deleted successfully.', 'success');
+        setTimeout(() => location.reload(), 800);
+      }
+    });
+  });
+
+  // Save intent (add or edit)
+  $('#intentForm').submit(function (e) {
+    e.preventDefault();
+    $.post(INTENTS_URL, $(this).serialize(), function (data) {
+      if (data.success) {
+        closeModal('intentModal');
+        showToast('Intent saved successfully.', 'success');
+        setTimeout(() => location.reload(), 800);
+      } else {
+        showToast('Validation error. Please check the form.', 'error');
+      }
+    });
+  });
+</script>
+{% endblock %}

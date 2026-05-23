@@ -1,0 +1,357 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% block title %}Analytics - SupportBot AI{% endblock %}
+{% block page_title %}Analytics Dashboard{% endblock %}
+
+{% block admin_content %}
+<div class="p-6 space-y-6">
+
+  <!-- ── KPI Row ──────────────────────────────────────────────────────────── -->
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
+      <div class="flex items-center justify-between mb-3">
+        <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Total Conversations</p>
+        <div class="w-9 h-9 bg-indigo-100 rounded-lg flex items-center justify-center">
+          <i class="fas fa-comments text-indigo-600 text-sm"></i>
+        </div>
+      </div>
+      <p class="text-3xl font-bold text-gray-800">{{ total }}</p>
+      <p class="text-xs text-gray-400 mt-1">All time</p>
+    </div>
+
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
+      <div class="flex items-center justify-between mb-3">
+        <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Resolution Rate</p>
+        <div class="w-9 h-9 bg-green-100 rounded-lg flex items-center justify-center">
+          <i class="fas fa-check-circle text-green-600 text-sm"></i>
+        </div>
+      </div>
+      <p class="text-3xl font-bold text-green-600">{{ resolution_rate }}%</p>
+      <p class="text-xs text-gray-400 mt-1">{{ resolved }} resolved</p>
+    </div>
+
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
+      <div class="flex items-center justify-between mb-3">
+        <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Escalation Rate</p>
+        <div class="w-9 h-9 bg-orange-100 rounded-lg flex items-center justify-center">
+          <i class="fas fa-user-headset text-orange-600 text-sm"></i>
+        </div>
+      </div>
+      <p class="text-3xl font-bold text-orange-600">{{ escalation_rate }}%</p>
+      <p class="text-xs text-gray-400 mt-1">{{ escalated }} escalated</p>
+    </div>
+
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
+      <div class="flex items-center justify-between mb-3">
+        <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Active Today</p>
+        <div class="w-9 h-9 bg-blue-100 rounded-lg flex items-center justify-center">
+          <i class="fas fa-user-clock text-blue-600 text-sm"></i>
+        </div>
+      </div>
+      <p class="text-3xl font-bold text-blue-600">{{ active_today }}</p>
+      <p class="text-xs text-gray-400 mt-1">Unique users</p>
+    </div>
+
+  </div>
+
+  <!-- ── Feedback + Open Conversations Row ─────────────────────────────────── -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+
+    <!-- Helpful feedback -->
+    <div class="md:col-span-2 bg-white rounded-xl shadow-sm border border-gray-200 p-5">
+      <div class="flex items-center justify-between flex-wrap gap-3">
+        <div class="flex items-center gap-4">
+          <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center text-green-600 text-xl shrink-0">
+            <i class="fas fa-thumbs-up"></i>
+          </div>
+          <div>
+            <p class="text-sm text-gray-500 font-medium">User Feedback</p>
+            <p class="text-2xl font-bold text-gray-800">
+              {{ helpful_pct }}%
+              <span class="text-sm font-normal text-gray-400">helpful</span>
+            </p>
+            <div class="flex gap-3 mt-1 text-xs text-gray-500">
+              <span><i class="fas fa-thumbs-up text-green-500 mr-1"></i>{{ helpful_count }}</span>
+              <span><i class="fas fa-thumbs-down text-red-400 mr-1"></i>{{ unhelpful_count }}</span>
+              <span class="text-gray-400">/ {{ total_feedback }} total ratings</span>
+            </div>
+            <p id="retrain-result" class="text-xs mt-1"></p>
+          </div>
+        </div>
+        <button id="retrainBtn" onclick="retrainFromFeedback()"
+          class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 text-sm font-medium transition whitespace-nowrap">
+          <i class="fas fa-sync-alt mr-1"></i>Retrain Rasa
+        </button>
+      </div>
+      <!-- Feedback bar -->
+      {% if total_feedback %}
+      <div class="mt-4">
+        <div class="w-full bg-gray-100 rounded-full h-2">
+          <div class="bg-green-500 h-2 rounded-full transition-all" style="width: {{ helpful_pct }}%"></div>
+        </div>
+        <div class="flex justify-between text-xs text-gray-400 mt-1">
+          <span>0%</span>
+          <span>50%</span>
+          <span>100%</span>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Open conversations -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5 flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Open Conversations</p>
+          <div class="w-9 h-9 bg-yellow-100 rounded-lg flex items-center justify-center">
+            <i class="fas fa-envelope-open text-yellow-600 text-sm"></i>
+          </div>
+        </div>
+        <p class="text-4xl font-bold text-yellow-600">{{ open_count }}</p>
+        <p class="text-xs text-gray-400 mt-1">Awaiting response</p>
+      </div>
+      <div class="mt-4 space-y-2 text-sm">
+        <div class="flex justify-between items-center">
+          <span class="flex items-center gap-2 text-green-600"><span class="w-2 h-2 rounded-full bg-green-500 inline-block"></span>Resolved</span>
+          <span class="font-semibold text-gray-700">{{ resolved }}</span>
+        </div>
+        <div class="flex justify-between items-center">
+          <span class="flex items-center gap-2 text-orange-500"><span class="w-2 h-2 rounded-full bg-orange-500 inline-block"></span>Escalated</span>
+          <span class="font-semibold text-gray-700">{{ escalated }}</span>
+        </div>
+        <div class="flex justify-between items-center">
+          <span class="flex items-center gap-2 text-yellow-600"><span class="w-2 h-2 rounded-full bg-yellow-400 inline-block"></span>Open</span>
+          <span class="font-semibold text-gray-700">{{ open_count }}</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── Intent Performance Row ───────────────────────────────────────────── -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+
+    <!-- Intent Match Rate card -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
+      <div class="flex items-center justify-between mb-3">
+        <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Intent Match Rate</p>
+        <div class="w-9 h-9 bg-purple-100 rounded-lg flex items-center justify-center">
+          <i class="fas fa-crosshairs text-purple-600 text-sm"></i>
+        </div>
+      </div>
+      <p class="text-3xl font-bold {% if intent_match_rate >= 80 %}text-green-600{% elif intent_match_rate >= 50 %}text-yellow-600{% else %}text-red-500{% endif %}">
+        {{ intent_match_rate }}%
+      </p>
+      <p class="text-xs text-gray-400 mt-1">{{ matched_msgs }} / {{ total_bot_msgs }} bot replies had a matched intent</p>
+      <!-- Mini progress bar -->
+      <div class="mt-3 w-full bg-gray-100 rounded-full h-1.5">
+        <div class="h-1.5 rounded-full {% if intent_match_rate >= 80 %}bg-green-500{% elif intent_match_rate >= 50 %}bg-yellow-400{% else %}bg-red-400{% endif %}"
+          style="width: {{ intent_match_rate }}%"></div>
+      </div>
+    </div>
+
+    <!-- Active intents count -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
+      <div class="flex items-center justify-between mb-3">
+        <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Active Intents</p>
+        <div class="w-9 h-9 bg-teal-100 rounded-lg flex items-center justify-center">
+          <i class="fas fa-tags text-teal-600 text-sm"></i>
+        </div>
+      </div>
+      <p class="text-3xl font-bold text-teal-600">{{ total_active_intents }}</p>
+      <p class="text-xs text-gray-400 mt-1">Configured in Rasa model</p>
+      <a href="{% url 'admin_intents' %}" class="mt-3 inline-block text-xs text-indigo-600 hover:underline">
+        <i class="fas fa-arrow-right mr-1"></i>Manage Intents
+      </a>
+    </div>
+
+    <!-- Top intents -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
+      <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">Top Triggered Intents</p>
+      {% if top_intents %}
+      <ul class="space-y-2">
+        {% for item in top_intents %}
+        <li class="flex items-center justify-between text-sm">
+          <span class="font-mono text-indigo-700 truncate max-w-[160px]" title="{{ item.detected_intent }}">
+            {{ item.detected_intent }}
+          </span>
+          <span class="text-xs bg-indigo-50 text-indigo-600 font-semibold px-2 py-0.5 rounded-full ml-2 shrink-0">
+            {{ item.count }}x
+          </span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="text-sm text-gray-400 italic">No intent data yet.</p>
+      {% endif %}
+    </div>
+
+  </div>
+
+  <!-- ── Charts Row ─────────────────────────────────────────────────────────── -->
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+    <!-- Daily conversations (wider) -->
+    <div class="lg:col-span-2 bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+      <h2 class="text-base font-bold text-gray-800 mb-4 flex items-center gap-2">
+        <i class="fas fa-chart-line text-indigo-500"></i> Daily Conversations — Last 7 Days
+      </h2>
+      <canvas id="dailyChart" height="100"></canvas>
+    </div>
+
+    <!-- Status doughnut -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+      <h2 class="text-base font-bold text-gray-800 mb-4 flex items-center gap-2">
+        <i class="fas fa-chart-pie text-green-500"></i> Status Breakdown
+      </h2>
+      <canvas id="statusChart"></canvas>
+      <div class="mt-4 space-y-2 text-xs text-gray-600">
+        <div class="flex justify-between"><span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-green-500 inline-block"></span>Resolved</span><span class="font-semibold">{{ resolution_rate }}%</span></div>
+        <div class="flex justify-between"><span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-orange-400 inline-block"></span>Escalated</span><span class="font-semibold">{{ escalation_rate }}%</span></div>
+        <div class="flex justify-between"><span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-blue-400 inline-block"></span>Open</span><span class="font-semibold">{% widthratio open_count total 100 %}%</span></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── Performance Tips ───────────────────────────────────────────────────── -->
+  <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+    <h2 class="text-base font-bold text-gray-800 mb-4 flex items-center gap-2">
+      <i class="fas fa-lightbulb text-yellow-500"></i> Performance Tips
+    </h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+
+      {% if escalation_rate > 20 %}
+      <div class="flex gap-3 p-3 bg-orange-50 border border-orange-100 rounded-lg">
+        <i class="fas fa-exclamation-circle text-orange-500 mt-0.5 shrink-0"></i>
+        <span class="text-orange-800">High escalation rate ({{ escalation_rate }}%). Add more training phrases to cover common queries.</span>
+      </div>
+      {% endif %}
+
+      {% if resolution_rate < 60 %}
+      <div class="flex gap-3 p-3 bg-red-50 border border-red-100 rounded-lg">
+        <i class="fas fa-times-circle text-red-500 mt-0.5 shrink-0"></i>
+        <span class="text-red-800">Resolution rate is below 60% ({{ resolution_rate }}%). Review unresolved conversations and update intents.</span>
+      </div>
+      {% endif %}
+
+      {% if helpful_pct < 70 and total_feedback > 0 %}
+      <div class="flex gap-3 p-3 bg-yellow-50 border border-yellow-100 rounded-lg">
+        <i class="fas fa-star-half-alt text-yellow-500 mt-0.5 shrink-0"></i>
+        <span class="text-yellow-800">User satisfaction is at {{ helpful_pct }}%. Review thumbs-down conversations to identify weak responses.</span>
+      </div>
+      {% endif %}
+
+      <div class="flex gap-3 p-3 bg-green-50 border border-green-100 rounded-lg">
+        <i class="fas fa-check-circle text-green-500 mt-0.5 shrink-0"></i>
+        <span class="text-green-800">Add 10+ training phrases per intent to keep Rasa confidence above 80%.</span>
+      </div>
+
+      <div class="flex gap-3 p-3 bg-blue-50 border border-blue-100 rounded-lg">
+        <i class="fas fa-info-circle text-blue-500 mt-0.5 shrink-0"></i>
+        <span class="text-blue-800">After retraining from feedback, go to the Rasa page and click "Train Rasa Model" to apply the new phrases.</span>
+      </div>
+
+      <div class="flex gap-3 p-3 bg-indigo-50 border border-indigo-100 rounded-lg">
+        <i class="fas fa-chart-bar text-indigo-500 mt-0.5 shrink-0"></i>
+        <span class="text-indigo-800">A daily spike in active users may indicate a product issue — review those conversations quickly.</span>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block admin_scripts %}
+<script>
+  function retrainFromFeedback() {
+    const btn    = document.getElementById('retrainBtn');
+    const result = document.getElementById('retrain-result');
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i>Retraining…';
+    result.textContent = '';
+    fetch('{% url "retrain_from_feedback" %}', {
+      method: 'POST',
+      headers: { 'X-CSRFToken': '{{ csrf_token }}', 'Content-Type': 'application/json' },
+    })
+    .then(r => r.json())
+    .then(data => {
+      if (data.success) {
+        result.textContent = data.message;
+        result.className = 'text-xs text-green-600 mt-1';
+        showToast(data.message || 'Retraining started.', 'success');
+      } else {
+        result.textContent = 'Error: ' + (data.error || 'Unknown');
+        result.className = 'text-xs text-red-600 mt-1';
+        showToast(data.error || 'Retrain failed.', 'error');
+      }
+    })
+    .catch(() => {
+      result.textContent = 'Request failed.';
+      result.className = 'text-xs text-red-600 mt-1';
+      showToast('Retrain request failed.', 'error');
+    })
+    .finally(() => {
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fas fa-sync-alt mr-1"></i>Retrain Rasa';
+    });
+  }
+</script>
+
+<script>
+  // Daily conversations line chart
+  new Chart(document.getElementById('dailyChart').getContext('2d'), {
+    type: 'line',
+    data: {
+      labels: {{ labels|safe }},
+      datasets: [{
+        label: 'Conversations',
+        data: {{ daily_counts|safe }},
+        borderColor: '#4f46e5',
+        backgroundColor: 'rgba(79,70,229,0.08)',
+        borderWidth: 2.5,
+        fill: true,
+        tension: 0.4,
+        pointBackgroundColor: '#4f46e5',
+        pointRadius: 4,
+        pointHoverRadius: 6,
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: ctx => ' ' + ctx.parsed.y + ' conversations' } }
+      },
+      scales: {
+        y: { beginAtZero: true, ticks: { stepSize: 1, precision: 0 }, grid: { color: '#f3f4f6' } },
+        x: { grid: { display: false } }
+      }
+    }
+  });
+
+  // Status doughnut chart
+  new Chart(document.getElementById('statusChart').getContext('2d'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Resolved', 'Escalated', 'Open'],
+      datasets: [{
+        data: {{ chart_counts|safe }},
+        backgroundColor: ['#22c55e', '#f97316', '#3b82f6'],
+        borderWidth: 2,
+        borderColor: '#ffffff',
+        hoverOffset: 6,
+      }]
+    },
+    options: {
+      responsive: true,
+      cutout: '68%',
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: ctx => ' ' + ctx.label + ': ' + ctx.parsed } }
+      }
+    }
+  });
+</script>
+{% endblock %}

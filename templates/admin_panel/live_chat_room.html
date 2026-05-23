@@ -1,0 +1,156 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% block title %}Live Chat — CONV-{{ conv.pk }} - SupportBot AI{% endblock %}
+{% block page_title %}Live Chat — CONV-{{ conv.pk }}{% endblock %}
+
+{% block admin_content %}
+<div class="flex flex-col h-full" style="height: calc(100vh - 73px);">
+
+  <!-- Top bar: user info + resolve button -->
+  <div class="shrink-0 flex items-center justify-between bg-white border-b border-gray-200 px-6 py-3">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 bg-orange-500 rounded-full flex items-center justify-center text-white font-bold">
+        {{ conv.user.first_name|first|default:conv.user.username|first|upper }}
+      </div>
+      <div>
+        <p class="font-semibold text-gray-800">{{ conv.user.get_full_name|default:conv.user.username }}</p>
+        <p class="text-xs text-gray-500">{{ conv.user.email }}</p>
+      </div>
+      <span class="ml-2 px-2 py-0.5 bg-orange-100 text-orange-700 rounded-full text-xs font-semibold">Escalated</span>
+    </div>
+    <div class="flex items-center gap-3">
+      <a href="{% url 'admin_live_chat' %}" class="text-sm text-gray-500 hover:text-gray-700">
+        <i class="fas fa-arrow-left mr-1"></i> Back
+      </a>
+      <button id="resolveBtn"
+        class="inline-flex items-center gap-2 px-4 py-2 bg-green-600 text-white text-sm font-medium rounded-lg hover:bg-green-700 transition">
+        <i class="fas fa-check"></i> Mark Resolved
+      </button>
+    </div>
+  </div>
+
+  <!-- Message thread -->
+  <div id="chatMessages" class="flex-1 overflow-y-auto px-6 py-4 bg-gray-50 space-y-3">
+    <!-- Populated by JS -->
+  </div>
+
+  <!-- Input -->
+  <div class="shrink-0 border-t border-gray-200 bg-white px-6 py-4">
+    <div class="flex gap-3 max-w-4xl mx-auto">
+      <input type="text" id="agentInput" placeholder="Type your reply as support agent..."
+        class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-indigo-500" />
+      <button id="sendBtn"
+        class="shrink-0 px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition font-medium">
+        <i class="fas fa-paper-plane mr-1"></i> Send
+      </button>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block admin_scripts %}
+<script>
+  const CONV_ID    = {{ conv.pk }};
+  const SEND_URL   = '{% url "admin_send_agent_msg" conv.pk %}';
+  const POLL_URL   = '{% url "admin_poll_messages" conv.pk %}';
+  const HIST_URL   = '{% url "admin_history" %}';
+  let lastPk       = 0;
+  let pollInterval = null;
+
+  // ── Render a single message bubble ──
+  function renderMsg(m) {
+    let align, bg, label;
+    if (m.sender === 'user') {
+      align = 'justify-start';
+      bg    = 'bg-white border border-gray-200 text-gray-800';
+      label = 'User';
+    } else if (m.sender === 'agent') {
+      align = 'justify-end';
+      bg    = 'bg-indigo-600 text-white';
+      label = 'You (Agent)';
+    } else {
+      align = 'justify-start';
+      bg    = 'bg-gray-100 text-gray-700';
+      label = 'Bot';
+    }
+    return `<div class="flex ${align}">
+      <div class="${bg} rounded-2xl px-4 py-3 max-w-[min(100%,36rem)] shadow-sm">
+        <p class="text-xs font-semibold mb-1 opacity-70">${label}</p>
+        <p>${$('<div>').text(m.text).html()}</p>
+        <p class="text-xs mt-1 opacity-60">${m.time}</p>
+      </div>
+    </div>`;
+  }
+
+  // ── Load initial history ──
+  const initialMsgs = {{ messages_json|safe }};
+  initialMsgs.forEach(function(m) {
+    $('#chatMessages').append(renderMsg(m));
+    if (m.pk > lastPk) lastPk = m.pk;
+  });
+  scrollBottom();
+
+  // ── Poll for new messages ──
+  function poll() {
+    $.get(POLL_URL, { after: lastPk }, function(data) {
+      if (data.messages && data.messages.length) {
+        data.messages.forEach(function(m) {
+          $('#chatMessages').append(renderMsg(m));
+          if (m.pk > lastPk) lastPk = m.pk;
+        });
+        scrollBottom();
+      }
+      if (data.status === 'resolved') {
+        clearInterval(pollInterval);
+        showToast('Conversation marked resolved.', 'success');
+        setTimeout(function() { window.location = '{% url "admin_live_chat" %}'; }, 1500);
+      }
+    });
+  }
+  pollInterval = setInterval(poll, 3000);
+
+  // ── Send agent message ──
+  function sendMessage() {
+    const text = $('#agentInput').val().trim();
+    if (!text) return;
+    $('#agentInput').val('').prop('disabled', true);
+    $.ajax({
+      url:         SEND_URL,
+      method:      'POST',
+      contentType: 'application/json',
+      headers:     { 'X-CSRFToken': CSRF_TOKEN },
+      data:        JSON.stringify({ message: text }),
+      success: function(m) {
+        $('#chatMessages').append(renderMsg(m));
+        if (m.pk > lastPk) lastPk = m.pk;
+        scrollBottom();
+      },
+      error: function() {
+        showToast('Could not send message. Try again.', 'error');
+      },
+      complete: function() {
+        $('#agentInput').prop('disabled', false).focus();
+      }
+    });
+  }
+
+  $('#sendBtn').click(sendMessage);
+  $('#agentInput').keypress(function(e) { if (e.which === 13) sendMessage(); });
+
+  // ── Resolve conversation ──
+  $('#resolveBtn').click(function() {
+    $.get(HIST_URL, { action: 'resolve', conv_id: CONV_ID }, function(data) {
+      if (data.success) {
+        clearInterval(pollInterval);
+        showToast('Conversation resolved.', 'success');
+        setTimeout(function() { window.location = '{% url "admin_live_chat" %}'; }, 1000);
+      }
+    });
+  });
+
+  function scrollBottom() {
+    const el = document.getElementById('chatMessages');
+    el.scrollTop = el.scrollHeight;
+  }
+</script>
+{% endblock %}

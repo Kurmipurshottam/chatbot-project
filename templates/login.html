@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+{% block title %}Login - SupportBot AI{% endblock %}
+
+{% block body %}
+<!-- Forgot Password Modal -->
+<div id="forgotPasswordModal" class="hidden fixed inset-0 bg-black bg-opacity-50 items-center justify-center z-50 modal-backdrop">
+  <div class="bg-white rounded-lg shadow-lg w-96 p-6">
+
+    <!-- Step 1: email entry -->
+    <div id="fpStep1">
+      <div class="flex justify-between items-center mb-4">
+        <h2 class="text-xl font-bold text-gray-800">Reset Password</h2>
+        <button class="text-gray-500 hover:text-gray-700 close-modal" data-modal="forgotPasswordModal"><i class="fas fa-times text-xl"></i></button>
+      </div>
+      <p class="text-gray-600 mb-4">Enter your email and we'll send you a reset link.</p>
+      <input type="email" id="resetEmail" placeholder="Enter your email"
+        class="w-full px-4 py-2 border border-gray-300 rounded-lg mb-1 focus:outline-none focus:border-indigo-500" />
+      <p id="fpEmailError" class="text-red-500 text-xs mb-3 hidden"></p>
+      <div class="flex gap-3 mt-3">
+        <button class="flex-1 bg-gray-200 text-gray-800 py-2 rounded-lg hover:bg-gray-300 close-modal" data-modal="forgotPasswordModal">Cancel</button>
+        <button id="fpSendBtn" class="flex-1 bg-indigo-600 text-white py-2 rounded-lg hover:bg-indigo-700" onclick="sendResetLink()">Send Reset Link</button>
+      </div>
+    </div>
+
+    <!-- Step 2: confirmation -->
+    <div id="fpStep2" class="hidden">
+      <div class="text-center mb-4">
+        <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-3">
+          <i class="fas fa-envelope text-green-600 text-2xl"></i>
+        </div>
+        <h2 class="text-xl font-bold text-gray-800">Check Your Inbox</h2>
+      </div>
+      <p class="text-gray-600 text-sm text-center mb-1">
+        A reset link has been sent to <span id="fpEmailDisplay" class="font-medium text-gray-800"></span>.
+      </p>
+      <p class="text-gray-500 text-xs text-center mb-5">Didn't get it? Check your spam folder.</p>
+      <button class="w-full bg-gray-200 text-gray-800 py-2 rounded-lg hover:bg-gray-300 close-modal" data-modal="forgotPasswordModal">Close</button>
+    </div>
+
+  </div>
+</div>
+
+<div class="flex min-h-[100dvh] min-h-screen w-full items-center justify-center bg-gradient-to-br from-indigo-50 to-white px-4 py-10">
+  <div class="w-full max-w-md">
+    <div class="bg-white rounded-2xl shadow-lg p-8">
+      <div class="text-center mb-8">
+        <div class="inline-flex items-center justify-center w-16 h-16 bg-indigo-600 rounded-full mb-4">
+          <i class="fas fa-robot text-white text-2xl"></i>
+        </div>
+        <h1 class="text-3xl font-bold text-gray-800">SupportBot AI</h1>
+        <p class="text-gray-500 mt-1">Customer Support Platform</p>
+      </div>
+
+      <form method="POST" class="space-y-4">
+        {% csrf_token %}
+        <div>
+          <label class="block text-gray-700 font-semibold mb-2">Email</label>
+          <input type="email" name="email" placeholder="Enter your email" required
+            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-gray-700 font-semibold mb-2">Password</label>
+          <input type="password" name="password" placeholder="Enter your password" required
+            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-indigo-500" />
+        </div>
+        <div class="flex items-center">
+          <input type="checkbox" id="rememberMe" class="w-4 h-4 text-indigo-600" />
+          <label for="rememberMe" class="ml-2 text-gray-600">Remember me</label>
+        </div>
+        <button type="submit" class="w-full bg-indigo-600 text-white py-2 rounded-lg hover:bg-indigo-700 font-semibold transition">
+          <i class="fas fa-sign-in-alt mr-2"></i> Login
+        </button>
+      </form>
+
+      <div class="mt-6 text-center space-y-3">
+        <p><a href="#" class="text-indigo-600 hover:underline" onclick="openModal('forgotPasswordModal'); return false;">Forgot Password?</a></p>
+        <p class="text-gray-600">Don't have an account? <a href="{% url 'signup' %}" class="text-indigo-600 hover:underline font-semibold">Sign Up</a></p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+{% if error %}
+<script>
+$(function() { showToast("{{ error|escapejs }}", 'error'); });
+</script>
+{% endif %}
+<script>
+  $(document).on('click', '[data-modal="forgotPasswordModal"].close-modal', function() {
+    $('#fpStep1').removeClass('hidden');
+    $('#fpStep2').addClass('hidden');
+    $('#resetEmail').val('');
+    $('#fpEmailError').addClass('hidden').text('');
+  });
+
+  function sendResetLink() {
+    const email = $('#resetEmail').val().trim();
+    if (!email) {
+      $('#fpEmailError').removeClass('hidden').text('Please enter your email address.');
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      $('#fpEmailError').removeClass('hidden').text('Please enter a valid email address.');
+      return;
+    }
+    $('#fpEmailError').addClass('hidden').text('');
+    $('#fpSendBtn').prop('disabled', true).text('Sending…');
+
+    $.post('/api/password-reset/request/', { email: email })
+      .done(function(data) {
+        if (data.success) {
+          $('#fpEmailDisplay').text(email);
+          $('#fpStep1').addClass('hidden');
+          $('#fpStep2').removeClass('hidden');
+        } else {
+          $('#fpEmailError').removeClass('hidden').text(data.error || 'Something went wrong.');
+        }
+      })
+      .fail(function() {
+        $('#fpEmailError').removeClass('hidden').text('Server error. Please try again.');
+      })
+      .always(function() {
+        $('#fpSendBtn').prop('disabled', false).text('Send Reset Link');
+      });
+  }
+</script>
+{% endblock %}

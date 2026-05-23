@@ -1,0 +1,213 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% block title %}Conversation History - SupportBot AI{% endblock %}
+{% block page_title %}Conversation History{% endblock %}
+
+{% block admin_modals %}
+<!-- View Messages Modal -->
+<div id="viewMsgModal" class="hidden fixed inset-0 bg-black bg-opacity-50 items-center justify-center z-50 modal-backdrop">
+  <div class="bg-white rounded-lg shadow-lg w-full max-w-lg p-6">
+    <div class="flex justify-between items-center mb-4">
+      <h2 class="text-xl font-bold text-gray-800" id="msgModalTitle">Conversation Thread</h2>
+      <button class="text-gray-500 hover:text-gray-700 close-modal" data-modal="viewMsgModal">
+        <i class="fas fa-times text-xl"></i>
+      </button>
+    </div>
+    <div id="msgList" class="space-y-3 max-h-80 overflow-y-auto text-sm"></div>
+    <button class="mt-4 w-full bg-gray-200 text-gray-800 py-2 rounded-lg hover:bg-gray-300 close-modal" data-modal="viewMsgModal">Close</button>
+  </div>
+</div>
+
+<!-- Delete Confirm Modal -->
+<div id="deleteConvModal" class="hidden fixed inset-0 bg-black bg-opacity-50 items-center justify-center z-50 modal-backdrop">
+  <div class="bg-white rounded-lg shadow-lg w-96 p-6 text-center">
+    <i class="fas fa-exclamation-triangle text-red-500 text-4xl mb-4"></i>
+    <h2 class="text-xl font-bold text-gray-800 mb-2">Delete Conversation</h2>
+    <p class="text-gray-600 mb-6">All messages in this conversation will be permanently deleted.</p>
+    <input type="hidden" id="deleteConvId" />
+    <div class="flex gap-3">
+      <button class="flex-1 bg-gray-200 text-gray-800 py-2 rounded-lg close-modal" data-modal="deleteConvModal">Cancel</button>
+      <button id="confirmDeleteConv" class="flex-1 bg-red-600 text-white py-2 rounded-lg hover:bg-red-700">Delete</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block admin_content %}
+<div class="p-6 space-y-4">
+
+  <!-- Filter Bar -->
+  <form method="GET" class="bg-white rounded-lg shadow-sm border border-gray-200 p-4 flex flex-wrap gap-4">
+    <input type="text" name="search" value="{{ search }}" placeholder="Search by username..."
+      class="flex-1 min-w-[180px] px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-indigo-500" />
+    <select name="status" class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-indigo-500">
+      <option value="">All Status</option>
+      <option value="open"      {% if status_filter == 'open' %}selected{% endif %}>Open</option>
+      <option value="resolved"  {% if status_filter == 'resolved' %}selected{% endif %}>Resolved</option>
+      <option value="escalated" {% if status_filter == 'escalated' %}selected{% endif %}>Escalated</option>
+    </select>
+    <select name="channel" class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-indigo-500">
+      <option value="">All Channels</option>
+      <option value="web"    {% if channel_filter == 'web' %}selected{% endif %}>Web</option>
+      <option value="mobile" {% if channel_filter == 'mobile' %}selected{% endif %}>Mobile</option>
+    </select>
+    <input type="date" name="date_from" value="{{ request.GET.date_from }}"
+      class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-indigo-500" />
+    <input type="date" name="date_to" value="{{ request.GET.date_to }}"
+      class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-indigo-500" />
+    <button type="submit" class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-600 text-white hover:bg-indigo-700" title="Filter" aria-label="Filter">
+      <i class="fas fa-search text-lg" aria-hidden="true"></i>
+    </button>
+  </form>
+
+  <!-- Conversations Table -->
+  <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-x-auto">
+    <table class="w-full">
+      <thead>
+        <tr class="bg-gray-50 border-b border-gray-200">
+          <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase">ID</th>
+          <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase">User</th>
+          <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Channel</th>
+          <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Intents Detected</th>
+          <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Status</th>
+          <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Date</th>
+          <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for conv in conversations %}
+        <tr class="border-b border-gray-100">
+          <td class="px-6 py-4 text-sm font-medium text-gray-800">CONV-{{ conv.pk }}</td>
+          <td class="px-6 py-4 text-sm text-gray-600">{{ conv.user.get_full_name|default:conv.user.username }}</td>
+          <td class="px-6 py-4 text-sm">
+            {% if conv.channel == 'mobile' %}
+              <span class="px-2 py-1 bg-purple-100 text-purple-700 rounded-full text-xs font-semibold"><i class="fas fa-mobile-alt mr-1"></i>Mobile</span>
+            {% else %}
+              <span class="px-2 py-1 bg-blue-50 text-blue-600 rounded-full text-xs font-semibold"><i class="fas fa-globe mr-1"></i>Web</span>
+            {% endif %}
+          </td>
+          <td class="px-6 py-4 text-sm text-gray-600">{{ conv.intents_detected|default:"—" }}</td>
+          <td class="px-6 py-4 text-sm">
+            {% if conv.status == 'resolved' %}
+              <span class="px-2 py-1 bg-green-100 text-green-800 rounded-full text-xs font-semibold">Resolved</span>
+            {% elif conv.status == 'escalated' %}
+              <span class="px-2 py-1 bg-orange-100 text-orange-800 rounded-full text-xs font-semibold">Escalated</span>
+            {% else %}
+              <span class="px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-xs font-semibold">Open</span>
+            {% endif %}
+          </td>
+          <td class="px-6 py-4 text-sm text-gray-500">{{ conv.created_at|date:"Y-m-d H:i" }}</td>
+          <td class="px-6 py-4 text-sm">
+            <div class="flex flex-wrap items-center gap-2">
+            <button type="button" class="view-conv-btn inline-flex h-9 w-9 items-center justify-center rounded-lg text-indigo-600 hover:bg-indigo-50" data-id="{{ conv.pk }}" title="View" aria-label="View">
+              <i class="fas fa-eye" aria-hidden="true"></i>
+            </button>
+            {% if conv.status != 'resolved' %}
+            <button type="button" class="resolve-conv-btn inline-flex h-9 w-9 items-center justify-center rounded-lg text-green-600 hover:bg-green-50" data-id="{{ conv.pk }}" title="Resolve" aria-label="Resolve">
+              <i class="fas fa-check" aria-hidden="true"></i>
+            </button>
+            {% else %}
+            <button type="button" class="reopen-conv-btn inline-flex h-9 w-9 items-center justify-center rounded-lg text-gray-600 hover:bg-gray-100" data-id="{{ conv.pk }}" title="Reopen" aria-label="Reopen">
+              <i class="fas fa-redo" aria-hidden="true"></i>
+            </button>
+            {% endif %}
+            <button type="button" class="delete-conv-btn inline-flex h-9 w-9 items-center justify-center rounded-lg text-red-600 hover:bg-red-50" data-id="{{ conv.pk }}" title="Delete" aria-label="Delete">
+              <i class="fas fa-trash" aria-hidden="true"></i>
+            </button>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="6" class="px-6 py-10 text-center text-gray-400">
+            <i class="fas fa-history text-3xl mb-2 block"></i>No conversations match your filters.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block admin_scripts %}
+<script>
+  const HIST_URL = '{% url "admin_history" %}';
+
+  // View messages in modal
+  $(document).on('click', '.view-conv-btn', function () {
+    const id = $(this).data('id');
+    $.get(HIST_URL, { action: 'view', conv_id: id }, function (data) {
+      $('#msgModalTitle').text('Conversation ' + data.conv_id);
+      const userName  = data.user_name  || 'Customer';
+      const agentName = data.agent_name || 'Support Agent';
+      let html = '';
+      data.messages.forEach(m => {
+        let align, bg, label;
+        if (m.sender === 'user') {
+          align = 'justify-start';
+          bg    = 'bg-white border border-gray-200 text-gray-800';
+          label = `<p class="text-xs font-semibold text-gray-500 mb-1"><i class="fas fa-user mr-1"></i>${$('<div>').text(userName).html()}</p>`;
+        } else if (m.sender === 'agent') {
+          align = 'justify-end';
+          bg    = 'bg-teal-600 text-white';
+          label = `<p class="text-xs font-semibold text-teal-200 mb-1"><i class="fas fa-headset mr-1"></i>${$('<div>').text(agentName).html()}</p>`;
+        } else {
+          align = 'justify-start';
+          bg    = 'bg-gray-100 text-gray-700';
+          label = '<p class="text-xs font-semibold text-gray-500 mb-1"><i class="fas fa-robot mr-1"></i>Bot</p>';
+        }
+        html += `<div class="flex ${align}">
+          <div class="${bg} rounded-2xl px-4 py-2 max-w-[80%] shadow-sm">
+            ${label}
+            <p>${$('<div>').text(m.text).html()}</p>
+            <p class="text-xs mt-1 opacity-60">${m.time}</p>
+          </div>
+        </div>`;
+      });
+      if (!html) html = '<p class="text-center text-gray-400">No messages.</p>';
+      $('#msgList').html(html);
+      openModal('viewMsgModal');
+    });
+  });
+
+  // Resolve conversation
+  $(document).on('click', '.resolve-conv-btn', function () {
+    const id = $(this).data('id');
+    $.get(HIST_URL, { action: 'resolve', conv_id: id }, function (data) {
+      if (data.success) {
+        showToast('Conversation marked as resolved.', 'success');
+        setTimeout(() => location.reload(), 600);
+      }
+    });
+  });
+
+  // Reopen conversation
+  $(document).on('click', '.reopen-conv-btn', function () {
+    const id = $(this).data('id');
+    $.get(HIST_URL, { action: 'reopen', conv_id: id }, function (data) {
+      if (data.success) {
+        showToast('Conversation reopened.', 'success');
+        setTimeout(() => location.reload(), 600);
+      }
+    });
+  });
+
+  // Delete conversation
+  $(document).on('click', '.delete-conv-btn', function () {
+    $('#deleteConvId').val($(this).data('id'));
+    openModal('deleteConvModal');
+  });
+
+  $('#confirmDeleteConv').click(function () {
+    const id = $('#deleteConvId').val();
+    $.get(HIST_URL, { action: 'delete', conv_id: id }, function (data) {
+      if (data.success) {
+        closeModal('deleteConvModal');
+        showToast('Conversation deleted.', 'success');
+        setTimeout(() => location.reload(), 800);
+      }
+    });
+  });
+</script>
+{% endblock %}

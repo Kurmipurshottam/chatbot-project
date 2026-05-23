@@ -1,0 +1,196 @@
+{% extends 'agent/base_agent.html' %}
+{% block title %}Chat — CONV-{{ conv.pk }} - SupportBot AI{% endblock %}
+{% block page_title %}Chat — {{ conv.user.get_full_name|default:conv.user.username }}{% endblock %}
+
+{% block agent_modals %}
+<!-- Resolve confirmation modal -->
+<div id="resolveConfirmModal" class="hidden fixed inset-0 bg-black bg-opacity-50 items-center justify-center z-50 modal-backdrop">
+  <div class="bg-white rounded-lg shadow-lg w-96 p-6">
+    <div class="text-center mb-4">
+      <i class="fas fa-check-circle text-green-500 text-4xl mb-2"></i>
+      <h2 class="text-xl font-bold text-gray-800">Resolve this conversation?</h2>
+    </div>
+    <p class="text-gray-600 mb-6 text-center text-sm">The chat will be closed for the customer. You can still view it from your history.</p>
+    <div class="flex gap-3">
+      <button type="button" class="flex-1 bg-gray-200 text-gray-800 py-2 rounded-lg close-modal" data-modal="resolveConfirmModal">Cancel</button>
+      <button id="resolveConfirmBtn" type="button" class="flex-1 bg-green-600 text-white py-2 rounded-lg hover:bg-green-700">Resolve</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block agent_content %}
+<div class="flex flex-col" style="height: calc(100vh - 73px);">
+
+  <!-- User info bar -->
+  <div class="shrink-0 flex items-center justify-between bg-white border-b border-gray-200 px-6 py-3">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 bg-orange-400 rounded-full flex items-center justify-center text-white font-bold">
+        {{ conv.user.first_name|first|default:conv.user.username|first|upper }}
+      </div>
+      <div>
+        <p class="font-semibold text-gray-800">{{ conv.user.get_full_name|default:conv.user.username }}</p>
+        <p class="text-xs text-gray-500">{{ conv.user.email }}</p>
+      </div>
+      <span class="ml-2 px-2 py-0.5 bg-teal-100 text-teal-700 rounded-full text-xs font-semibold">
+        CONV-{{ conv.pk }}
+      </span>
+    </div>
+    <div class="flex items-center gap-3">
+      <a href="{% url 'agent_dashboard' %}" class="text-sm text-gray-500 hover:text-gray-700">
+        <i class="fas fa-arrow-left mr-1"></i> Dashboard
+      </a>
+      <button id="resolveBtn"
+        class="inline-flex items-center gap-2 px-4 py-2 bg-green-600 text-white text-sm font-medium rounded-lg hover:bg-green-700 transition">
+        <i class="fas fa-check"></i> Resolve
+      </button>
+    </div>
+  </div>
+
+  <!-- Read-only banner (shown when conversation is resolved) -->
+  <div id="readOnlyBanner" class="hidden shrink-0 bg-gray-50 border-b border-gray-200 px-6 py-2 text-xs text-gray-500 items-center gap-2">
+    <i class="fas fa-lock"></i>
+    <span>This chat has ended. You can view the history but no longer send messages.</span>
+  </div>
+
+  <!-- Message thread -->
+  <div id="chatMessages" class="flex-1 overflow-y-auto px-6 py-4 bg-gray-50 space-y-3"></div>
+
+  <!-- Input -->
+  <div id="chatInputBar" class="shrink-0 border-t border-gray-200 bg-white px-6 py-4">
+    <div class="flex gap-3 max-w-4xl mx-auto">
+      <input type="text" id="agentInput" placeholder="Type your message to the user..."
+        class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-teal-500" />
+      <button id="sendBtn"
+        class="shrink-0 px-6 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 transition font-medium">
+        <i class="fas fa-paper-plane mr-1"></i> Send
+      </button>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block agent_scripts %}
+<script>
+  const CONV_ID    = {{ conv.pk }};
+  const SEND_URL   = '{% url "agent_send_msg" conv.pk %}';
+  const POLL_URL   = '{% url "agent_poll" conv.pk %}';
+  const RESOLVE_URL = '{% url "agent_resolve" conv.pk %}';
+  let lastPk       = 0;
+  let pollInterval = null;
+
+  const USER_NAME = "{{ conv.user.get_full_name|default:conv.user.username|escapejs }}";
+  function renderMsg(m) {
+    let align, bg, label;
+    if (m.sender === 'user') {
+      align = 'justify-start';
+      bg    = 'bg-white border border-gray-200 text-gray-800';
+      label = `<p class="text-xs font-semibold text-gray-500 mb-1"><i class="fas fa-user mr-1"></i>${$('<div>').text(USER_NAME).html()}</p>`;
+    } else if (m.sender === 'agent') {
+      align = 'justify-end';
+      bg    = 'bg-teal-600 text-white';
+      label = '<p class="text-xs font-semibold text-teal-200 mb-1"><i class="fas fa-headset mr-1"></i>You</p>';
+    } else {
+      align = 'justify-start';
+      bg    = 'bg-gray-100 text-gray-600';
+      label = '<p class="text-xs font-semibold text-gray-400 mb-1"><i class="fas fa-robot mr-1"></i>Bot</p>';
+    }
+    return `<div class="flex ${align}">
+      <div class="${bg} rounded-2xl px-4 py-3 max-w-[min(100%,36rem)] shadow-sm">
+        ${label}
+        <p>${$('<div>').text(m.text).html()}</p>
+        <p class="text-xs mt-1 opacity-60">${m.time}</p>
+      </div>
+    </div>`;
+  }
+
+  // Load initial history
+  const initial = {{ messages_json|safe }};
+  initial.forEach(function(m) {
+    $('#chatMessages').append(renderMsg(m));
+    if (m.pk > lastPk) lastPk = m.pk;
+  });
+  scrollBottom();
+
+  function enterReadOnly(reason) {
+    if (pollInterval) { clearInterval(pollInterval); pollInterval = null; }
+    $('#chatInputBar').addClass('hidden');
+    $('#resolveBtn').addClass('hidden');
+    $('#readOnlyBanner').removeClass('hidden').addClass('flex');
+    if (reason) showToast(reason, 'info');
+  }
+
+  // If the page was opened on an already-resolved conversation, render
+  // read-only immediately.
+  {% if conv.status == 'resolved' %}enterReadOnly(null);{% endif %}
+
+  // Poll for new messages every 3s
+  function poll() {
+    $.get(POLL_URL, { after: lastPk }, function(data) {
+      if (data.messages && data.messages.length) {
+        data.messages.forEach(function(m) {
+          $('#chatMessages').append(renderMsg(m));
+          if (m.pk > lastPk) lastPk = m.pk;
+        });
+        scrollBottom();
+      }
+      if (data.status === 'resolved') {
+        enterReadOnly('Chat ended. You can still view the history.');
+      }
+    });
+  }
+  {% if conv.status != 'resolved' %}pollInterval = setInterval(poll, 3000);{% endif %}
+
+  // Send message
+  function sendMessage() {
+    const text = $('#agentInput').val().trim();
+    if (!text) return;
+    $('#agentInput').val('').prop('disabled', true);
+    $.ajax({
+      url:         SEND_URL,
+      method:      'POST',
+      contentType: 'application/json',
+      headers:     { 'X-CSRFToken': CSRF_TOKEN },
+      data:        JSON.stringify({ message: text }),
+      success: function(m) {
+        $('#chatMessages').append(renderMsg(m));
+        if (m.pk > lastPk) lastPk = m.pk;
+        scrollBottom();
+      },
+      error: function() { showToast('Could not send. Try again.', 'error'); },
+      complete: function() { $('#agentInput').prop('disabled', false).focus(); }
+    });
+  }
+
+  $('#sendBtn').click(sendMessage);
+  $('#agentInput').keypress(function(e) { if (e.which === 13) sendMessage(); });
+
+  // Resolve conversation — open modal instead of native confirm
+  $('#resolveBtn').click(function() {
+    openModal('resolveConfirmModal');
+  });
+  $('#resolveConfirmBtn').click(function() {
+    $('#resolveConfirmBtn').prop('disabled', true).text('Resolving...');
+    $.ajax({
+      url:         RESOLVE_URL,
+      method:      'POST',
+      contentType: 'application/json',
+      headers:     { 'X-CSRFToken': CSRF_TOKEN },
+      data:        JSON.stringify({}),
+      success: function() {
+        $('#resolveConfirmModal').removeClass('flex').addClass('hidden');
+        enterReadOnly('Resolved.');
+      },
+      complete: function() {
+        $('#resolveConfirmBtn').prop('disabled', false).text('Resolve');
+      }
+    });
+  });
+
+  function scrollBottom() {
+    const el = document.getElementById('chatMessages');
+    el.scrollTop = el.scrollHeight;
+  }
+</script>
+{% endblock %}

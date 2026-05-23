@@ -1,0 +1,127 @@
+version: "3.1"
+
+rules:
+- rule: Handle greet
+  steps:
+  - intent: greet
+  - action: utter_greet
+
+- rule: Handle goodbye
+  steps:
+  - intent: goodbye
+  - action: utter_goodbye
+
+- rule: Handle thankyou
+  steps:
+  - intent: thankyou
+  - action: utter_thankyou
+
+- rule: Handle order_tracking
+  steps:
+  - intent: order_tracking
+  - action: utter_order_tracking
+
+- rule: Handle order_cancellation
+  steps:
+  - intent: order_cancellation
+  - action: utter_order_cancellation
+
+- rule: Handle order_modification
+  steps:
+  - intent: order_modification
+  - action: utter_order_modification
+
+- rule: Handle refund_request
+  steps:
+  - intent: refund_request
+  - action: utter_refund_request
+
+- rule: Handle return_policy
+  steps:
+  - intent: return_policy
+  - action: utter_return_policy
+
+- rule: Handle shipping_information
+  steps:
+  - intent: shipping_information
+  - action: utter_shipping_information
+
+- rule: Handle delivery_issue
+  steps:
+  - intent: delivery_issue
+  - action: utter_delivery_issue
+
+- rule: Handle product_information
+  steps:
+  - intent: product_information
+  - action: utter_product_information
+
+- rule: Handle product_availability
+  steps:
+  - intent: product_availability
+  - action: utter_product_availability
+
+- rule: Handle billing_inquiry
+  steps:
+  - intent: billing_inquiry
+  - action: utter_billing_inquiry
+
+- rule: Handle payment_methods
+  steps:
+  - intent: payment_methods
+  - action: utter_payment_methods
+
+- rule: Handle subscription_management
+  steps:
+  - intent: subscription_management
+  - action: utter_subscription_management
+
+- rule: Handle account_creation
+  steps:
+  - intent: account_creation
+  - action: utter_account_creation
+
+- rule: Handle account_deletion
+  steps:
+  - intent: account_deletion
+  - action: utter_account_deletion
+
+- rule: Handle password_reset
+  steps:
+  - intent: password_reset
+  - action: utter_password_reset
+
+- rule: Handle profile_update
+  steps:
+  - intent: profile_update
+  - action: utter_profile_update
+
+- rule: Handle technical_support
+  steps:
+  - intent: technical_support
+  - action: utter_technical_support
+
+- rule: Handle contact_agent
+  steps:
+  - intent: contact_agent
+  - action: utter_contact_agent
+
+- rule: Handle faq_general
+  steps:
+  - intent: faq_general
+  - action: utter_faq_general
+
+- rule: Handle privacy_policy
+  steps:
+  - intent: privacy_policy
+  - action: utter_privacy_policy
+
+- rule: Handle promotion_inquiry
+  steps:
+  - intent: promotion_inquiry
+  - action: utter_promotion_inquiry
+
+- rule: Handle complaint_submission
+  steps:
+  - intent: complaint_submission
+  - action: utter_complaint_submission

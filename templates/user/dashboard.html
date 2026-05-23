@@ -1,0 +1,418 @@
+{% extends 'base.html' %}
+{% block title %}Chat Support - SupportBot AI{% endblock %}
+
+{% block body %}
+<!-- Logout Modal -->
+<div id="logoutModal" class="hidden fixed inset-0 bg-black bg-opacity-50 items-center justify-center z-50 modal-backdrop">
+  <div class="bg-white rounded-lg shadow-lg w-96 p-6">
+    <h2 class="text-xl font-bold text-gray-800 mb-2">Confirm Logout</h2>
+    <p class="text-gray-600 mb-6">Are you sure you want to logout?</p>
+    <div class="flex gap-3">
+      <button class="flex-1 bg-gray-200 text-gray-800 py-2 rounded-lg hover:bg-gray-300 close-modal" data-modal="logoutModal">Cancel</button>
+      <a href="{% url 'logout' %}" class="flex-1 bg-red-600 text-white py-2 rounded-lg hover:bg-red-700 text-center">Logout</a>
+    </div>
+  </div>
+</div>
+
+<!-- Leave Chat Modal (shown while in live-agent mode) -->
+<div id="leaveChatModal" class="hidden fixed inset-0 bg-black bg-opacity-50 items-center justify-center z-50 modal-backdrop">
+  <div class="bg-white rounded-lg shadow-lg w-96 p-6">
+    <div class="text-center mb-4">
+      <i class="fas fa-headset text-orange-500 text-4xl mb-2"></i>
+      <h2 class="text-xl font-bold text-gray-800">You're in a live chat</h2>
+    </div>
+    <p class="text-gray-600 mb-2 text-center">If you leave, the chat stays open for 5 more minutes.</p>
+    <p class="text-gray-500 mb-6 text-center text-sm">If you don't return in time, the chat will be closed automatically.</p>
+    <div class="flex gap-3">
+      <button id="leaveChatCancel" type="button"
+        class="flex-1 bg-gray-200 text-gray-800 py-2 rounded-lg hover:bg-gray-300">
+        Cancel
+      </button>
+      <button id="leaveChatClose" type="button"
+        class="flex-1 bg-red-600 text-white py-2 rounded-lg hover:bg-red-700">
+        Close tab
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="flex h-[100dvh] min-h-screen w-full">
+  <!-- Sidebar -->
+  <div id="sidebar" class="hidden w-64 shrink-0 flex-col border-r border-gray-200 bg-gray-100 md:flex">
+    <div class="p-6 border-b border-gray-200">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 bg-indigo-600 rounded-full flex items-center justify-center">
+          <i class="fas fa-robot text-white"></i>
+        </div>
+        <div>
+          <h2 class="font-bold text-gray-800">SupportBot</h2>
+          <p class="text-xs text-gray-500">User Portal</p>
+        </div>
+      </div>
+    </div>
+    <nav class="flex-1 p-4 space-y-2">
+      <a href="{% url 'user_dashboard' %}" class="sidebar-link active flex items-center gap-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-200">
+        <i class="fas fa-comments"></i><span>Chat Support</span>
+      </a>
+      <a href="{% url 'user_conversations' %}" class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-200">
+        <i class="fas fa-history"></i><span>My Conversations</span>
+      </a>
+      <a href="{% url 'user_profile' %}" class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-200">
+        <i class="fas fa-user"></i><span>Profile</span>
+      </a>
+    </nav>
+    <div class="p-4 border-t border-gray-200">
+      <button onclick="openModal('logoutModal')" class="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-200">
+        <i class="fas fa-sign-out-alt"></i><span>Logout</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile toggle -->
+  <button id="sidebarToggle" class="md:hidden fixed top-4 left-4 z-40 bg-indigo-600 text-white p-2 rounded-lg">
+    <i class="fas fa-bars"></i>
+  </button>
+
+  <!-- Main -->
+  <div class="flex min-h-0 flex-1 flex-col overflow-hidden">
+    <!-- Header -->
+    <div class="flex shrink-0 items-center justify-between border-b border-gray-200 bg-white px-6 py-4">
+      <h1 class="text-2xl font-bold text-gray-800 ml-10 md:ml-0">Chat Support</h1>
+      <div class="flex items-center gap-4">
+        <div class="text-right">
+          <p class="text-sm font-semibold text-gray-800">{{ request.user.get_full_name }}</p>
+          <p class="text-xs text-gray-500">User</p>
+        </div>
+        <div class="w-10 h-10 bg-indigo-600 rounded-full flex items-center justify-center text-white">
+          <i class="fas fa-user"></i>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chat -->
+    <div class="flex min-h-0 flex-1 flex-col overflow-hidden bg-gray-50">
+      <div id="chatMessages" class="min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-6 sm:py-6">
+        <div id="chatThread" class="mx-auto flex w-full max-w-5xl flex-col space-y-4">
+        <div class="text-center mb-4 sm:mb-6">
+          <div class="w-16 h-16 bg-indigo-600 rounded-full flex items-center justify-center mx-auto mb-3">
+            <i class="fas fa-robot text-white text-2xl"></i>
+          </div>
+          <h3 class="text-lg font-bold text-gray-800">SupportBot</h3>
+          <div class="flex items-center justify-center gap-2 mt-1">
+            <div class="w-2 h-2 bg-green-500 rounded-full"></div>
+            <p class="text-sm text-gray-600">Online</p>
+          </div>
+        </div>
+        <!-- Initial message -->
+        <div class="flex w-full justify-start">
+          <div class="max-w-[min(100%,42rem)] rounded-2xl rounded-tl-md border border-gray-200 bg-white px-4 py-3 text-gray-800 shadow-sm">
+            <p>Hello! 👋 How can I help you today? You can ask me about order tracking, refunds, technical support, or billing.</p>
+          </div>
+        </div>
+        </div>
+      </div>
+
+      <!-- Agent mode banner (hidden until escalated) -->
+      <div id="agentBanner" class="hidden shrink-0 bg-orange-50 border-t border-orange-200 px-6 py-2 flex items-center gap-2 text-orange-700 text-sm">
+        <i class="fas fa-headset"></i>
+        <span>You are connected to a live support agent. They can see your messages and will reply shortly.</span>
+      </div>
+
+      <!-- Quick Replies -->
+      <div id="quickRepliesBar" class="shrink-0 border-t border-gray-200 bg-white">
+        <div class="mx-auto w-full max-w-5xl px-4 py-3 sm:px-6">
+        <p class="text-xs text-gray-500 mb-2">Quick replies:</p>
+        <div class="grid grid-cols-2 gap-2 lg:grid-cols-4">
+          <button class="quick-btn px-3 py-2 bg-indigo-50 text-indigo-600 rounded-lg text-sm hover:bg-indigo-100 transition"><i class="fas fa-box mr-1"></i>Track Order</button>
+          <button class="quick-btn px-3 py-2 bg-indigo-50 text-indigo-600 rounded-lg text-sm hover:bg-indigo-100 transition"><i class="fas fa-undo mr-1"></i>Refund Policy</button>
+          <button class="quick-btn px-3 py-2 bg-indigo-50 text-indigo-600 rounded-lg text-sm hover:bg-indigo-100 transition"><i class="fas fa-tools mr-1"></i>Technical Help</button>
+          <button class="quick-btn px-3 py-2 bg-indigo-50 text-indigo-600 rounded-lg text-sm hover:bg-indigo-100 transition"><i class="fas fa-credit-card mr-1"></i>Billing</button>
+        </div>
+        </div>
+      </div>
+
+      <!-- Input -->
+      <div class="shrink-0 border-t border-gray-200 bg-white">
+        <div class="mx-auto flex w-full max-w-5xl gap-3 px-4 py-4 sm:px-6">
+          <input type="text" id="chatInput" placeholder="Type your message..."
+            class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-indigo-500" />
+          <button id="sendBtn" class="shrink-0 rounded-lg bg-indigo-600 px-5 py-2 text-white transition hover:bg-indigo-700">
+            <i class="fas fa-paper-plane"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  const RESUME_SESSION_ID = "{{ resume_session_id|escapejs }}";
+  const RESUME_MESSAGES   = {{ resume_messages|safe }};
+  const RESUME_AGENT_MODE = {% if resume_agent_mode %}true{% else %}false{% endif %};
+  const RESUME_EXPIRED    = {% if resume_expired %}true{% else %}false{% endif %};
+  const RESUME_AGENT_NAME = "{{ resume_agent_name|escapejs }}";
+
+  let sessionId    = RESUME_SESSION_ID || ('session_{{ request.user.pk }}_' + Date.now());
+  let agentMode    = false;
+  let lastMsgPk    = 0;
+  let pollInterval = null;
+  let agentName    = RESUME_AGENT_NAME || '';
+
+  function escHtml(s) { return $('<div>').text(s || '').html(); }
+
+  $('#sidebarToggle').click(function() {
+    $('#sidebar').toggleClass('hidden flex');
+  });
+
+  function appendMessage(text, sender, messageId) {
+    const isUser  = sender === 'user';
+    const isAgent = sender === 'agent';
+    const align   = isUser ? 'justify-end' : 'justify-start';
+    let bg, corners, labelHtml;
+
+    if (isUser) {
+      bg      = 'bg-indigo-600 text-white';
+      corners = 'rounded-2xl rounded-br-md';
+      labelHtml = '<p class="text-xs font-semibold text-indigo-100 mb-1">You</p>';
+    } else if (isAgent) {
+      bg      = 'bg-orange-50 border border-orange-200 text-gray-800';
+      corners = 'rounded-2xl rounded-tl-md';
+      const aLabel = agentName || 'Support Agent';
+      labelHtml = `<p class="text-xs font-semibold text-orange-600 mb-1"><i class="fas fa-headset mr-1"></i>${escHtml(aLabel)}</p>`;
+    } else {
+      bg      = 'bg-white border border-gray-200 text-gray-800';
+      corners = 'rounded-2xl rounded-tl-md';
+      labelHtml = '<p class="text-xs font-semibold text-gray-500 mb-1"><i class="fas fa-robot mr-1"></i>Bot</p>';
+    }
+
+    let feedbackHtml = '';
+    if (sender === 'bot' && messageId) {
+      feedbackHtml = `
+        <div class="flex gap-2 mt-2 feedback-btns" data-msg-id="${messageId}">
+          <button onclick="submitFeedback(${messageId}, 'up', this)" class="text-xs text-gray-400 hover:text-green-500 transition" title="Helpful">
+            <i class="fas fa-thumbs-up"></i>
+          </button>
+          <button onclick="submitFeedback(${messageId}, 'down', this)" class="text-xs text-gray-400 hover:text-red-400 transition" title="Not helpful">
+            <i class="fas fa-thumbs-down"></i>
+          </button>
+        </div>`;
+    }
+
+    $('#chatThread').append(`
+      <div class="flex w-full ${align} chat-message">
+        <div class="${bg} ${corners} max-w-[min(100%,42rem)] px-4 py-3 shadow-sm">
+          ${labelHtml}
+          <p>${$('<div>').text(text).html()}</p>
+          ${feedbackHtml}
+        </div>
+      </div>
+    `);
+    $('#chatMessages').scrollTop($('#chatMessages')[0].scrollHeight);
+  }
+
+  function showTyping() {
+    $('#chatThread').append(`
+      <div id="typingIndicator" class="flex w-full justify-start chat-message">
+        <div class="rounded-2xl rounded-tl-md border border-gray-200 bg-white px-4 py-3 shadow-sm">
+          <div class="typing-indicator flex gap-1">
+            <span class="w-2 h-2 bg-gray-400 rounded-full inline-block"></span>
+            <span class="w-2 h-2 bg-gray-400 rounded-full inline-block"></span>
+            <span class="w-2 h-2 bg-gray-400 rounded-full inline-block"></span>
+          </div>
+        </div>
+      </div>
+    `);
+    $('#chatMessages').scrollTop($('#chatMessages')[0].scrollHeight);
+  }
+
+  function enterAgentMode() {
+    agentMode = true;
+    $('#quickRepliesBar').hide();
+    $('#agentBanner').removeClass('hidden').addClass('flex');
+    $('#chatInput').attr('placeholder', 'Type your message to the agent...');
+    if (!pollInterval) {
+      pollInterval = setInterval(pollAgentMessages, 3000);
+    }
+  }
+
+  function pollAgentMessages() {
+    $.get('{% url "poll_messages" %}', { session_id: sessionId, after: lastMsgPk }, function(data) {
+      if (data.agent_name) agentName = data.agent_name;
+      if (data.messages && data.messages.length) {
+        data.messages.forEach(function(m) {
+          if (m.sender !== 'user') {
+            appendMessage(m.text, m.sender, null);
+          }
+          if (m.pk > lastMsgPk) lastMsgPk = m.pk;
+        });
+      }
+      if (data.status !== 'escalated') {
+        clearInterval(pollInterval);
+        pollInterval = null;
+        if (agentMode) {
+          agentMode = false;
+          $('#agentBanner').removeClass('flex').addClass('hidden');
+          $('#quickRepliesBar').show();
+          $('#chatInput').attr('placeholder', 'Type your message...');
+          showToast('The live chat has ended.', 'info');
+        }
+      }
+    });
+  }
+
+  function sendMessage() {
+    const msg = $('#chatInput').val().trim();
+    if (!msg) return;
+    appendMessage(msg, 'user');
+    $('#chatInput').val('');
+
+    if (agentMode) {
+      $.ajax({
+        url: '{% url "send_message" %}',
+        method: 'POST',
+        contentType: 'application/json',
+        headers: { 'X-CSRFToken': CSRF_TOKEN },
+        data: JSON.stringify({ message: msg, session_id: sessionId }),
+      });
+      return;
+    }
+
+    showTyping();
+    $.ajax({
+      url: '{% url "send_message" %}',
+      method: 'POST',
+      contentType: 'application/json',
+      headers: { 'X-CSRFToken': CSRF_TOKEN },
+      data: JSON.stringify({ message: msg, session_id: sessionId }),
+      success: function(data) {
+        $('#typingIndicator').remove();
+        if (data.reply) {
+          appendMessage(data.reply, 'bot', data.message_id);
+        }
+        if (data.agent_mode) {
+          enterAgentMode();
+        }
+      },
+      error: function() {
+        $('#typingIndicator').remove();
+        appendMessage("I'm having trouble connecting right now. Please try again in a moment.", 'bot', null);
+      }
+    });
+  }
+
+  $('#sendBtn').click(sendMessage);
+  $('#chatInput').keypress(function(e) { if (e.which === 13) sendMessage(); });
+
+  $('.quick-btn').click(function() {
+    $('#chatInput').val($(this).text().trim());
+    sendMessage();
+  });
+
+  // ── Leave-chat handling ────────────────────────────────────────────────
+  // While in agent mode, intercept refresh / tab close / internal nav so the
+  // customer is asked whether to close the chat or keep it open for 5 more
+  // minutes. The server auto-resolves stale chats based on poll heartbeats.
+  let pendingNavHref = null;
+
+  function showLeaveModal(targetHref) {
+    pendingNavHref = targetHref || null;
+    $('#leaveChatModal').removeClass('hidden').addClass('flex');
+  }
+  function hideLeaveModal() {
+    $('#leaveChatModal').removeClass('flex').addClass('hidden');
+  }
+
+  // "Cancel" — proceed to the page the user wanted to switch to (chat keeps
+  // running on the server; auto-closes after 5 min of no activity).
+  $('#leaveChatCancel').on('click', function() {
+    hideLeaveModal();
+    if (pendingNavHref) {
+      const href = pendingNavHref;
+      pendingNavHref = null;
+      window.removeEventListener('beforeunload', beforeUnloadHandler);
+      window.location.href = href;
+    }
+  });
+
+  // "Close tab" — actively end the chat now, then navigate (or stay).
+  $('#leaveChatClose').on('click', function() {
+    hideLeaveModal();
+    closeChatOnServer(function() {
+      agentMode = false;
+      if (pollInterval) { clearInterval(pollInterval); pollInterval = null; }
+      window.removeEventListener('beforeunload', beforeUnloadHandler);
+      if (pendingNavHref) {
+        const href = pendingNavHref;
+        pendingNavHref = null;
+        window.location.href = href;
+      } else {
+        window.close();
+      }
+    });
+  });
+
+  function closeChatOnServer(done) {
+    $.ajax({
+      url:         '{% url "user_close_chat" %}',
+      method:      'POST',
+      contentType: 'application/json',
+      headers:     { 'X-CSRFToken': CSRF_TOKEN },
+      data:        JSON.stringify({ session_id: sessionId }),
+      complete:    function() { if (done) done(); }
+    });
+  }
+
+  // Intercept clicks on internal links (sidebar nav, etc.) while in agent mode.
+  $(document).on('click', 'a[href]', function(e) {
+    if (!agentMode) return;
+    const href = $(this).attr('href');
+    if (!href || href.startsWith('#') || href.startsWith('javascript:')) return;
+    e.preventDefault();
+    showLeaveModal(href);
+  });
+
+  // Rehydrate a resumed chat (?resume=<conv_id>): replay history and re-enter
+  // agent mode so polling resumes the existing conversation.
+  if (RESUME_AGENT_MODE && RESUME_MESSAGES && RESUME_MESSAGES.length) {
+    RESUME_MESSAGES.forEach(function(m) {
+      appendMessage(m.text, m.sender, null);
+      if (m.pk > lastMsgPk) lastMsgPk = m.pk;
+    });
+    enterAgentMode();
+    showToast('Resumed your live chat.', 'success');
+  } else if (RESUME_EXPIRED) {
+    showToast('That chat closed after 5 minutes of inactivity.', 'error');
+  }
+
+  // Refresh / close window — browser-native confirm.
+  function beforeUnloadHandler(e) {
+    if (!agentMode) return;
+    e.preventDefault();
+    e.returnValue = 'You are in a live chat. Leaving will close this tab.';
+    return e.returnValue;
+  }
+  window.addEventListener('beforeunload', beforeUnloadHandler);
+
+  function submitFeedback(messageId, rating, btn) {
+    $.ajax({
+      url: '{% url "submit_feedback" %}',
+      method: 'POST',
+      contentType: 'application/json',
+      headers: { 'X-CSRFToken': CSRF_TOKEN },
+      data: JSON.stringify({ message_id: messageId, rating: rating }),
+      success: function() {
+        const container = $(btn).closest('.feedback-btns');
+        container.html(rating === 'up'
+          ? '<span class="text-xs text-green-500"><i class="fas fa-thumbs-up"></i> Thanks!</span>'
+          : '<span class="text-xs text-red-400"><i class="fas fa-thumbs-down"></i> Noted</span>');
+        showToast(rating === 'up' ? 'Thanks for the feedback.' : 'Feedback recorded.', 'success');
+      },
+      error: function() {
+        showToast('Could not save feedback.', 'error');
+      }
+    });
+  }
+</script>
+{% endblock %}

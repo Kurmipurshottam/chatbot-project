@@ -1,0 +1,72 @@
+{% extends 'agent/base_agent.html' %}
+{% block title %}History — CONV-{{ conv.pk }} - SupportBot AI{% endblock %}
+{% block page_title %}History — {{ conv.user.get_full_name|default:conv.user.username }}{% endblock %}
+
+{% block agent_content %}
+<div class="flex flex-col" style="height: calc(100vh - 73px);">
+
+  <!-- User info bar -->
+  <div class="shrink-0 flex items-center justify-between bg-white border-b border-gray-200 px-6 py-3">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 bg-indigo-400 rounded-full flex items-center justify-center text-white font-bold">
+        {{ conv.user.first_name|first|default:conv.user.username|first|upper }}
+      </div>
+      <div>
+        <p class="font-semibold text-gray-800">{{ conv.user.get_full_name|default:conv.user.username }}</p>
+        <p class="text-xs text-gray-500">{{ conv.user.email }}</p>
+      </div>
+      <span class="ml-2 px-2 py-0.5 bg-indigo-100 text-indigo-700 rounded-full text-xs font-semibold">
+        CONV-{{ conv.pk }}
+      </span>
+      <span class="ml-2 px-2 py-0.5 bg-green-100 text-green-700 rounded-full text-xs font-semibold">
+        Resolved
+      </span>
+    </div>
+    <div class="flex items-center gap-3">
+      <a href="{% url 'agent_dashboard' %}" class="text-sm text-gray-500 hover:text-gray-700">
+        <i class="fas fa-arrow-left mr-1"></i> Dashboard
+      </a>
+    </div>
+  </div>
+
+  <!-- Read-only banner -->
+  <div class="shrink-0 bg-gray-50 border-b border-gray-200 px-6 py-2 text-xs text-gray-500 flex items-center gap-2">
+    <i class="fas fa-lock"></i>
+    <span>Read-only history. This conversation has ended.</span>
+  </div>
+
+  <!-- Message thread -->
+  <div id="chatMessages" class="flex-1 overflow-y-auto px-6 py-4 bg-gray-50 space-y-3">
+    {% for m in chat_history %}
+      {% if m.sender == 'user' %}
+        <div class="flex justify-start">
+          <div class="bg-white border border-gray-200 text-gray-800 rounded-2xl px-4 py-3 max-w-[min(100%,36rem)] shadow-sm">
+            <p class="text-xs font-semibold text-gray-500 mb-1"><i class="fas fa-user mr-1"></i>{{ conv.user.get_full_name|default:conv.user.username }}</p>
+            <p>{{ m.text }}</p>
+            <p class="text-xs mt-1 opacity-60">{{ m.time }}</p>
+          </div>
+        </div>
+      {% elif m.sender == 'agent' %}
+        <div class="flex justify-end">
+          <div class="bg-teal-600 text-white rounded-2xl px-4 py-3 max-w-[min(100%,36rem)] shadow-sm">
+            <p class="text-xs font-semibold text-teal-200 mb-1"><i class="fas fa-headset mr-1"></i>You</p>
+            <p>{{ m.text }}</p>
+            <p class="text-xs mt-1 opacity-60">{{ m.time }}</p>
+          </div>
+        </div>
+      {% else %}
+        <div class="flex justify-start">
+          <div class="bg-gray-100 text-gray-600 rounded-2xl px-4 py-3 max-w-[min(100%,36rem)] shadow-sm">
+            <p class="text-xs font-semibold text-gray-400 mb-1"><i class="fas fa-robot mr-1"></i>Bot</p>
+            <p>{{ m.text }}</p>
+            <p class="text-xs mt-1 opacity-60">{{ m.time }}</p>
+          </div>
+        </div>
+      {% endif %}
+    {% empty %}
+      <p class="text-center text-gray-400 py-10">No messages in this conversation.</p>
+    {% endfor %}
+  </div>
+
+</div>
+{% endblock %}

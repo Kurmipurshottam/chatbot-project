@@ -1,0 +1,173 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% block title %}Response Database - SupportBot AI{% endblock %}
+{% block page_title %}Response Database{% endblock %}
+
+{% block admin_modals %}
+<!-- Add / Edit Response Modal -->
+<div id="responseModal" class="hidden fixed inset-0 bg-black bg-opacity-50 items-center justify-center z-50 modal-backdrop">
+  <div class="bg-white rounded-lg shadow-lg w-full max-w-lg p-6">
+    <div class="flex justify-between items-center mb-4">
+      <h2 class="text-xl font-bold text-gray-800" id="responseModalTitle">Add Response</h2>
+      <button class="text-gray-500 hover:text-gray-700 close-modal" data-modal="responseModal">
+        <i class="fas fa-times text-xl"></i>
+      </button>
+    </div>
+    <form id="responseForm" class="space-y-4">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="save" />
+      <input type="hidden" name="resp_id" id="respId" value="" />
+      <div>
+        <label class="block text-gray-700 font-semibold mb-1">Category</label>
+        <input type="text" name="category" id="respCategory" placeholder="e.g., Billing, Technical, General"
+          class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-indigo-500" required />
+      </div>
+      <div>
+        <label class="block text-gray-700 font-semibold mb-1">Linked Intent</label>
+        <select name="trigger_intent" id="respIntent"
+          class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-indigo-500">
+          <option value="">-- None --</option>
+          {% for intent in form.trigger_intent.field.queryset %}
+          <option value="{{ intent.pk }}">{{ intent.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="block text-gray-700 font-semibold mb-1">Response Text</label>
+        <textarea name="response_text" id="respText" rows="4"
+          placeholder="Enter the full response the bot should send..."
+          class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-indigo-500" required></textarea>
+      </div>
+      <div class="flex gap-3 pt-2">
+        <button type="button" class="flex-1 bg-gray-200 text-gray-800 py-2 rounded-lg hover:bg-gray-300 close-modal" data-modal="responseModal">Cancel</button>
+        <button type="submit" class="flex-1 bg-indigo-600 text-white py-2 rounded-lg hover:bg-indigo-700">Save Response</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Delete Confirm Modal -->
+<div id="deleteRespModal" class="hidden fixed inset-0 bg-black bg-opacity-50 items-center justify-center z-50 modal-backdrop">
+  <div class="bg-white rounded-lg shadow-lg w-96 p-6 text-center">
+    <i class="fas fa-exclamation-triangle text-red-500 text-4xl mb-4"></i>
+    <h2 class="text-xl font-bold text-gray-800 mb-2">Delete Response</h2>
+    <p class="text-gray-600 mb-6">This action cannot be undone.</p>
+    <input type="hidden" id="deleteRespId" />
+    <div class="flex gap-3">
+      <button class="flex-1 bg-gray-200 text-gray-800 py-2 rounded-lg close-modal" data-modal="deleteRespModal">Cancel</button>
+      <button id="confirmDeleteResp" class="flex-1 bg-red-600 text-white py-2 rounded-lg hover:bg-red-700">Delete</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block admin_content %}
+<div class="p-6 space-y-4">
+
+  <!-- Toolbar -->
+  <div class="flex justify-between items-center">
+    <p class="text-gray-600 text-sm">{{ responses.count }} predefined response{{ responses.count|pluralize }}</p>
+    <button type="button" onclick="openAddResp()" class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-600 text-white hover:bg-indigo-700" title="Add Response" aria-label="Add Response">
+      <i class="fas fa-plus text-lg" aria-hidden="true"></i>
+    </button>
+  </div>
+
+  <!-- Responses Table -->
+  <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-x-auto">
+    <table class="w-full">
+      <thead>
+        <tr class="bg-gray-50 border-b border-gray-200">
+          <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Category</th>
+          <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Linked Intent</th>
+          <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Response Preview</th>
+          <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Created</th>
+          <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for resp in responses %}
+        <tr class="border-b border-gray-100">
+          <td class="px-6 py-4 text-sm font-semibold text-gray-800">{{ resp.category }}</td>
+          <td class="px-6 py-4 text-sm text-gray-600">{{ resp.trigger_intent.name|default:"—" }}</td>
+          <td class="px-6 py-4 text-sm text-gray-600 max-w-xs truncate">{{ resp.response_text|truncatechars:70 }}</td>
+          <td class="px-6 py-4 text-sm text-gray-500">{{ resp.created_at|date:"Y-m-d" }}</td>
+          <td class="px-6 py-4 text-sm">
+            <div class="flex flex-wrap items-center gap-2">
+            <button type="button" class="edit-resp-btn inline-flex h-9 w-9 items-center justify-center rounded-lg text-indigo-600 hover:bg-indigo-50" data-id="{{ resp.pk }}" title="Edit" aria-label="Edit">
+              <i class="fas fa-edit" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="delete-resp-btn inline-flex h-9 w-9 items-center justify-center rounded-lg text-red-600 hover:bg-red-50" data-id="{{ resp.pk }}" title="Delete" aria-label="Delete">
+              <i class="fas fa-trash" aria-hidden="true"></i>
+            </button>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="5" class="px-6 py-10 text-center text-gray-400">
+            <i class="fas fa-database text-3xl mb-2 block"></i>
+            No responses yet. Click "Add Response" to create one.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block admin_scripts %}
+<script>
+  const RESP_URL = '{% url "admin_responses" %}';
+
+  function openAddResp() {
+    $('#responseModalTitle').text('Add Response');
+    $('#respId').val('');
+    $('#respCategory').val('');
+    $('#respIntent').val('');
+    $('#respText').val('');
+    openModal('responseModal');
+  }
+
+  $(document).on('click', '.edit-resp-btn', function () {
+    const id = $(this).data('id');
+    $.post(RESP_URL, { action: 'get', resp_id: id, csrfmiddlewaretoken: CSRF_TOKEN }, function (data) {
+      $('#responseModalTitle').text('Edit Response');
+      $('#respId').val(data.id);
+      $('#respCategory').val(data.category);
+      $('#respIntent').val(data.trigger_intent);
+      $('#respText').val(data.response_text);
+      openModal('responseModal');
+    });
+  });
+
+  $(document).on('click', '.delete-resp-btn', function () {
+    $('#deleteRespId').val($(this).data('id'));
+    openModal('deleteRespModal');
+  });
+
+  $('#confirmDeleteResp').click(function () {
+    const id = $('#deleteRespId').val();
+    $.post(RESP_URL, { action: 'delete', resp_id: id, csrfmiddlewaretoken: CSRF_TOKEN }, function (data) {
+      if (data.success) {
+        closeModal('deleteRespModal');
+        showToast('Response deleted.', 'success');
+        setTimeout(() => location.reload(), 800);
+      }
+    });
+  });
+
+  $('#responseForm').submit(function (e) {
+    e.preventDefault();
+    $.post(RESP_URL, $(this).serialize(), function (data) {
+      if (data.success) {
+        closeModal('responseModal');
+        showToast('Response saved successfully.', 'success');
+        setTimeout(() => location.reload(), 800);
+      } else {
+        showToast('Validation error. Please check the form.', 'error');
+      }
+    });
+  });
+</script>
+{% endblock %}
